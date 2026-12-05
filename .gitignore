@@ -1,1 +1,25 @@
+# Build and packaging output (e.g. the itch.io zip)
 dist/
+*.zip
+
+# Local screenshots and scratch files
+screenshots/
+*.log
+
+# Dependencies, if tooling is added later
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
