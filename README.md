@@ -1,6 +1,6 @@
 # Back Lane Roller
 
-A small 3D browser game about the old pastime of rolling a hoop with a stick, retold with a worn tire on a dusty country lane at sunset. Push the tire to keep it upright, steer around rocks, hay bales, crates and logs, and stay out of the muddy ditches on either side.
+A small 3D browser game about the old pastime of rolling a hoop with a stick, retold with a worn tire on a dusty country lane at sunset. Push the tire in rhythm to keep it upright and build speed, steer around rocks, hay bales, crates, logs and crossing cows, and stay out of the muddy ditches on either side. Faster rolling multiplies your score.
 
 - **Single file.** The whole game is `index.html`: HTML, CSS and JavaScript, with no build step.
 - **Built with [three.js](https://threejs.org/) r128**, loaded from a CDN.
@@ -13,6 +13,9 @@ A small 3D browser game about the old pastime of rolling a hoop with a stick, re
 - [Play it](#play-it)
 - [How to play](#how-to-play)
 - [Game rules in detail](#game-rules-in-detail)
+  - [Timed pushes](#timed-pushes)
+  - [Score and multiplier](#score-and-multiplier)
+  - [Cows](#cows)
 - [Running locally](#running-locally)
 - [Deploying](#deploying)
 - [Project structure](#project-structure)
@@ -39,16 +42,19 @@ https://arunrao.github.io/tire/
 | Action | Keyboard | Touch / mouse |
 |---|---|---|
 | Start or restart a run | `Enter`, or `Space` when nothing is focused | **Start rolling** / **Roll again** button |
-| Push the tire | `Space`, `↑` or `W` (hold to keep pushing) | **Push** button (hold to keep pushing), or tap the game view |
+| Push the tire | `Space`, `↑` or `W`. Time each press for a **Perfect**; hold for slow, steady pushes | **Push** button (same timing; hold for steady pushes), or tap the game view |
 | Steer left | `←` or `A` | **‹** button (hold) |
 | Steer right | `→` or `D` | **›** button (hold) |
 
-**Goal:** roll as far as you can. Your distance is shown in metres at the top left, and your best distance is in the yellow chip next to it.
+**Goal:** score as many points as you can. Your score and current multiplier (×1, ×2 or ×3) are at the top left, and your best score is in the yellow chip next to it. The end-of-run card also shows how far you rolled, your perfect pushes and your best streak.
 
 **Tips**
 
-- The tire slows down on its own. Push regularly; when the speed bar turns red and reads **Push!**, push right away.
+- **Push in rhythm.** After each push the stick swings back and returns to the tire. Push just as it lands, when the stick's tip glows yellow and the Push button gets a yellow ring, for a **Perfect**. Pressing too soon knocks the tire and costs speed, so mashing doesn't work.
+- Holding Push gives slow, steady pushes. That's enough to keep rolling, but only timed pushes get you to ×3.
+- The tire slows down on its own. When the speed bar turns red and reads **Push!**, push right away.
 - The faster you go, the more sharply you can steer, but obstacles arrive sooner.
+- A yellow cattle-crossing sign means cows ahead. Watch for the **Moo!** bubble: that cow is about to cross. Speed up to pass in front of it or ease off to let it cross, but don't slow down so much that the tire falls.
 - The lane curves and slowly narrows the further you go. Look ahead and keep to the middle.
 - Puddles don't end your run, but they slow you down sharply, so push again afterwards.
 
@@ -62,19 +68,59 @@ https://arunrao.github.io/tire/
 | Hay bale | Crash | "Bounced off a hay bale" |
 | Crate | Crash | "Ran into a crate" |
 | Log (blocks about half the lane) | Crash | "Tripped over a log" |
+| Cow (grazing or crossing) | Crash | "Ran into a cow" |
 | Ditch (leaving the lane) | Crash | "Rolled into the ditch" |
 | Too slow (under 1.3 m/s for 0.9 s) | Topples over | "Ran out of push and toppled" |
 | Puddle | **Slows you down**; doesn't end the run | none |
 
-After a crash the tire falls over, and a card shows the distance, the cause and your best score.
+After a crash the tire falls over, and a card shows your score, the cause, the distance rolled, your number of perfect pushes, your best streak and your best score.
 
 ### Speed and pushing
 
 - A run starts at **7.5 m/s**.
-- Each push adds **2.7 m/s**, at most one push every **0.24 s**. Holding Push repeats automatically.
+- How much a push adds depends on its timing (see [Timed pushes](#timed-pushes)). Presses less than 0.12 s apart are ignored.
 - Top speed starts at **14 m/s** and rises by 1 m/s every 120 m, up to **23 m/s**.
 - Friction removes about `0.75 + 0.035 × speed` m/s every second.
 - Below **3.4 m/s** the tire starts to wobble visibly. Below **3.6 m/s** the speed gauge turns red and reads "Push!".
+
+### Timed pushes
+
+Each push restarts the stick's swing. The stick pulls back for 0.18 s and returns to the tire at 0.5 s. What the next push does depends on the time since the last one:
+
+| Time since last push | Rating | Speed change | Streak |
+|---|---|---|---|
+| under 0.34 s | **Too early** (red) | **−0.4 m/s**, and the tire jolts sideways | Reset |
+| 0.34–0.48 s | **Good** | +2.4 m/s | Kept |
+| **0.48–0.68 s** | **Perfect** (yellow; the stick tip glows) | **+3.2 m/s** | +1 |
+| 0.68–0.95 s | **Good** | +2.4 m/s | Kept |
+| over 0.95 s | Plain push (no label) | +2.2 m/s | Reset |
+| Holding Push | Steady push, repeats every 0.9 s | +1.0 m/s | Reset |
+
+Holding Push levels off around 9–10 m/s (×2). Only timed pushes reach ×3. Speed never goes above the current top speed.
+
+### Score and multiplier
+
+- You earn points for every metre rolled, multiplied by your current multiplier:
+
+  | Speed | Multiplier | Badge colour |
+  |---|---|---|
+  | under 8 m/s | ×1 | plain |
+  | 8–13 m/s | ×2 | Meadow green |
+  | 13 m/s and over | ×3 | Ember |
+
+- Each Perfect also adds a bonus of `5 × streak × multiplier` points. The streak counts up to 10 for bonus purposes and is shown as "Perfect ×N".
+- Scores are whole points, shown with thousands separators.
+
+### Cows
+
+- From 110 m, each obstacle slot has a **16%** chance of being a cow crossing instead.
+- A yellow **cattle-crossing sign** stands on the left verge **26 m** before every crossing.
+- Cows graze facing along the lane, either in the left field or just inside the right-hand fence.
+- When the tire comes within about **38–58 m**, the cow turns and walks across the lane. A **Moo!** bubble follows it while it's near the lane edge.
+- They walk at **1.45–2.6 m/s**, getting faster with distance.
+- About **30%** of cows stop in the middle of the lane to chew for **1.6 s** before carrying on. There is always room to pass on either side.
+- After **600 m**, 30% of crossings bring a second cow 4.5 m behind the first, which starts later.
+- Hitting a cow anywhere, grazing or crossing, ends the run.
 
 ### Steering
 
@@ -90,14 +136,14 @@ After a crash the tire falls over, and a card shows the distance, the cause and 
 ### Obstacles
 
 - Obstacles are placed about 125 m ahead of the tire.
-- The first 160 m only has rocks, bales, crates and puddles. Logs (and extra rocks) join after that.
+- The first 160 m only has rocks, bales, crates and puddles. Logs (and extra rocks) join after that. Cow crossings start at 110 m (see [Cows](#cows)).
 - After 240 m there is a 20% chance of a **pair**: a bale on one side and a rock on the other, leaving a gap in the middle.
 - The gap between obstacles starts at 13–26 m and shrinks by up to 45% by 3500 m, never going below 9 m.
 
 ### Scoring
 
-- Score is whole metres travelled.
-- The best score is saved in the browser's `localStorage` under the key `blr-best`. It is per browser and per device, and there is no online leaderboard.
+- See [Score and multiplier](#score-and-multiplier).
+- The best score is saved in the browser's `localStorage` under the key `blr-best-score`. It is per browser and per device, and there is no online leaderboard. (Earlier versions saved a best *distance* under `blr-best`; that value is no longer used.)
 
 ## Running locally
 
@@ -160,7 +206,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 Everything lives in `index.html`, in this order:
 
 1. **`<style>`** opens with a short design brief comment, then the design tokens in `:root` (colours, radii, the press shadow and font stacks), then the page, HUD, overlay card, buttons, touch pad and design-kit styles. It includes light and dark themes via `light-dark()` and `data-theme`, and a phone layout below 600 px.
-2. **Markup:** header, the game "stage" (canvas, HUD, overlay card), the touch pad, a keyboard hint, and the **Lane kit** section documenting the design system.
+2. **Markup:** header, the game "stage" (canvas, HUD with score and multiplier, the timing pop-up `#pop`, the cow bubble `#moo`, overlay card), the touch pad, a keyboard hint, and the **Lane kit** section documenting the design system.
 3. **three.js** is loaded from cdnjs (r128).
 4. **Game script**, wrapped in a block `{ … }` so nothing leaks to the global scope:
    - **Design kit content:** arrays (`SW`, `PC`, `TK`, `MO`) rendered into the Lane kit section.
@@ -170,10 +216,12 @@ Everything lives in `index.html`, in this order:
    - **The tire:** three nested groups for heading, lean and spin. Its body is a torus with sidewall rings and 20 tread blocks.
    - **The stick and hand:** a cylinder drawn from the hand to the back of the tire each frame, which lunges forward on a push.
    - **Obstacles:** shared geometry and materials per type (`OB`), created by `spawn()` and removed once behind the camera.
+   - **Cows and signs:** `makeCow()` builds a low-poly cow (body, patches, head with muzzle, ears and horns, tail, four swinging legs). `spawnCows()` places a crossing sign and one or two cows. `updateCows()` moves each cow through `graze → walk → (stop) → walk → done`, animates legs, head and tail, follows the ditch's dip, and removes cows once passed. `cowHit()` gives each cow's collision box, which depends on whether it faces along or across the lane.
    - **Dust puffs:** a pool of 26 small particles.
-   - **State:** `st` is `'title'` (attract mode with autopilot), `'play'` or `'crash'`. `reset()`, `start()`, `push()`, `crash()` and `endCard()` move between states.
+   - **State:** `st` is `'title'` (attract mode with autopilot that also dodges cows), `'play'` or `'crash'`. `reset()`, `start()`, `push()`, `crash()` and `endCard()` move between states.
+   - **Timing:** `since` is the time since the last push. `push(auto)` rates it against the window `PW` (0.48–0.68 s), updates `streak`, `perfects`, `topStreak` and `score`, and calls `pop()` to show the rating. The stick's swing, its glowing tip and the Push button's `ready` ring all follow `since`.
    - **Input:** keyboard map `KM`, hold-to-press touch buttons, and tap on the canvas to push.
-   - **Main loop (`frame`):** physics, collisions, spawning, recycling, camera, sun and shadow following, stick pose and HUD updates.
+   - **Main loop (`frame`):** physics, score and multiplier, collisions (obstacles and cows), spawning, recycling, cows, camera, sun and shadow following, stick pose, the Moo bubble (a cow's position projected to the screen) and HUD updates.
 5. **Hot reload hooks:** when running inside Claude's artifact viewer, the best score survives page updates through `window.claude.hot`. Elsewhere these calls do nothing.
 
 ## Tuning the game
@@ -183,7 +231,16 @@ The main values to change, all in `index.html`:
 | What | Where | Default |
 |---|---|---|
 | Starting speed | `reset()` | `7.5` (play), `6` (attract) |
-| Push strength / cooldown | `push()` | `+2.7` m/s, `0.24` s |
+| Perfect window | `PW` | `[0.48, 0.68]` s |
+| Push strengths | `push()` | Perfect `+3.2`, Good `+2.4`, plain `+2.2`, too early `−0.4`, held `+1.0` m/s |
+| Push cooldown | `push()` | `0.12` s (tapped), `0.9` s (held) |
+| Multiplier thresholds | main loop, `mult=` | `8` and `13` m/s |
+| Perfect bonus | `push()` | `5 × min(streak, 10) × mult` |
+| Cow chance / start | `spawn()` | `16%` from `110` m |
+| Cow trigger distance | `addCow()` | `38–58` m |
+| Cow speed | `addCow()` | `1.45 + min(0.8, s/1500) + 0–0.35` m/s |
+| Cow stops mid-lane | `addCow()` | `30%` chance, `1.6` s |
+| Second cow | `spawnCows()` | `30%` after `600` m |
 | Top speed curve | `vmax()` | `min(23, 14 + s/120)` |
 | Friction | main loop, `play` branch | `0.75 + 0.035 × v` |
 | Topple threshold | main loop | under `1.3` m/s for `0.9` s |
@@ -200,9 +257,9 @@ The main values to change, all in `index.html`:
 
 The game and its page share one small design system, the **Lane kit**. It is shown at the bottom of the page and written up in [`docs/DESIGN.md`](docs/DESIGN.md). In short:
 
-- **Colour:** Sky, Haze, Meadow, Dust, Mud, Rubber, Ember and Hay. Mud always means danger, Ember means "push" or a warning, and Hay marks the best score.
+- **Colour:** Sky, Haze, Meadow, Dust, Mud, Rubber, Ember and Hay. Mud always means danger, Ember means "push", a warning or ×3, Meadow marks ×2, and Hay marks Perfect pushes, the crossing sign and the best score.
 - **Type:** *Lilita One* for titles and numbers, *Nunito* for labels and text.
-- **Components:** toy-like buttons with a hard 4 px "press" shadow that drop 3 px when pressed, round HUD chips and a speed gauge.
+- **Components:** toy-like buttons with a hard 4 px "press" shadow that drop 3 px when pressed, round HUD chips with a multiplier badge, a speed gauge, the timing pop-up and the cow's speech bubble.
 
 ## Browser support and requirements
 
@@ -214,12 +271,13 @@ The game and its page share one small design system, the **Lane kit**. It is sho
 
 - All controls are real `<button>`s with visible focus rings; the steering buttons have `aria-label`s.
 - Touch targets are at least 48 px, and the touch keys are 64 px tall.
-- Under `prefers-reduced-motion`, the interface animations (card rise, gauge bob) turn off. The 3D scene still moves, since movement is the game.
-- The game itself relies on sight, and there is no audio or screen-reader play mode.
+- Under `prefers-reduced-motion`, the interface animations (card rise, gauge bob, timing pop-up movement) turn off. The 3D scene still moves, since movement is the game.
+- Timing ratings are announced through an `aria-live` region, but the game itself relies on sight, and there is no audio or screen-reader play mode.
+- Holding Push is a lower-skill way to keep rolling for players who find timing hard.
 
 ## Known limitations
 
-- No sound.
+- No sound yet, so timing is visual only (stick tip, Push ring, pop-ups). Cows don't actually moo.
 - Best score is stored only in each browser; there is no online leaderboard.
 - Needs network access on first load for three.js and the fonts.
 - No pause button. Switching tabs pauses rendering, and the game picks up where it left off.
@@ -231,10 +289,15 @@ Before sharing a new version, check:
 
 - [ ] The attract mode rolls behind the start card with no console errors.
 - [ ] **Start rolling** starts a run; Space, ↑ and the Push button all push.
-- [ ] Holding Push keeps pushing; the gauge turns red under about 3.6 m/s.
+- [ ] Pushing as the stick tip glows gives "Perfect", and repeated Perfects count up ("Perfect ×3").
+- [ ] Pressing quickly gives "Too early" and slows the tire; mashing can't reach ×2.
+- [ ] Holding Push keeps the tire rolling at about ×2; the gauge turns red under about 3.6 m/s.
+- [ ] The multiplier badge shows ×1, ×2 (green) and ×3 (red) as speed rises, and the score climbs faster at higher multipliers.
+- [ ] A cattle-crossing sign appears before each cow; the cow turns and crosses with a "Moo!" bubble; some stop mid-lane.
+- [ ] Hitting a cow ends the run with "Ran into a cow".
 - [ ] Letting the tire slow down makes it topple, with the message "Ran out of push and toppled".
 - [ ] Each obstacle type ends the run with its own message, and puddles only slow the tire.
 - [ ] Steering off the lane drops the tire into the ditch.
-- [ ] A new best score updates the yellow chip and survives a page reload.
+- [ ] The end card shows score, cause, distance, perfect pushes and best streak; a new best updates the yellow chip and survives a page reload.
 - [ ] Phone layout (about 390 px wide): HUD, card and touch pad all fit, with no sideways scroll.
 - [ ] Light and dark system themes both read well.

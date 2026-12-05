@@ -39,6 +39,19 @@ h3{font-size:22px;margin-bottom:12px}
 .chip{display:inline-flex;align-items:baseline;gap:6px;background:#fff6e4;color:var(--rubber);border:2px solid var(--rubber);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--rubber)}
 .chip b{font-family:var(--display);font-weight:400;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip.best{background:var(--hay)}
+.chip .mult{font:400 16px/1 var(--display);font-style:normal;padding:3px 7px;border-radius:999px;border:2px solid var(--rubber);background:#fff6e4;align-self:center}
+.mult.m2{background:var(--meadow);color:#fff}
+.mult.m3{background:var(--ember);color:#fff}
+.pop{position:absolute;left:50%;top:56%;transform:translateX(-50%);font:400 clamp(24px,4vw,34px)/1 var(--display);color:#fff6e4;text-shadow:0 3px 0 var(--rubber),2px 0 0 var(--rubber),-2px 0 0 var(--rubber),0 -2px 0 var(--rubber);pointer-events:none;white-space:nowrap;opacity:0}
+.pop.perfect{color:var(--hay)}
+.pop.early{color:var(--ember)}
+.pop.go{animation:pop .7s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,8px) scale(.85)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px) scale(1)}}
+.moo{position:absolute;left:0;top:0;font:400 18px/1 var(--display);color:var(--rubber);background:#fff6e4;border:2px solid var(--rubber);border-radius:12px;padding:5px 9px;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap}
+.moo::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;background:#fff6e4;border-right:2px solid var(--rubber);border-bottom:2px solid var(--rubber);transform:translateX(-50%) rotate(45deg)}
+.moo[hidden]{display:none}
+.key.push.ready{background:#f07a3c;box-shadow:0 0 0 4px var(--hay),var(--press) var(--rubber)}
+.demo .pop{position:static;transform:none;opacity:1}
 .gauge{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff6e4;color:var(--rubber);border:2px solid var(--rubber);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--rubber)}
 .gauge .trk{width:clamp(70px,14vw,150px);height:12px;border-radius:999px;background:#ead7b4;overflow:hidden;border:2px solid var(--rubber)}
 .gauge .fill{display:block;height:100%;width:40%;background:var(--meadow);transition:background .2s}
@@ -88,13 +101,13 @@ code{font-size:13px;overflow-wrap:anywhere}
 .boot{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--rubber)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stage{height:clamp(340px,58svh,520px);border-width:4px}.hud{left:8px;right:8px;top:8px;gap:6px}.chip{font-size:12px;padding:3px 9px}.chip b{font-size:18px}.gauge{font-size:12px;padding:5px 9px}.ov{padding-top:52px}.gauge #glab{display:none}.card p{font-size:15px}.card{padding:16px}.hint{display:none}}
-@media(prefers-reduced-motion:reduce){.gauge.low,.card{animation:none}}
+@media(prefers-reduced-motion:reduce){.gauge.low,.card{animation:none}.pop.go{animation:none;opacity:1}}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap">
   <h1>Back Lane Roller</h1>
-  <p>Keep the old tire rolling down the lane with your stick. Push to keep it upright, steer around rocks, bales and logs, and stay out of the ditches.</p>
+  <p>Keep the old tire rolling down the lane with your stick. Push in rhythm to keep it upright and build speed, steer around rocks, bales, logs and crossing cows, and stay out of the ditches.</p>
 </div></header>
 
 <main class="band game"><div class="wrap">
@@ -102,14 +115,16 @@ code{font-size:13px;overflow-wrap:anywhere}
     <div class="boot" id="boot">Loading the lane…</div>
     <canvas id="c" aria-label="Game view: a tire rolling down a country lane"></canvas>
     <div class="hud">
-      <span class="chip">Distance <b id="dist">0 m</b></span>
-      <span class="chip best">Best <b id="best">0 m</b></span>
+      <span class="chip">Score <b id="score">0</b><em class="mult" id="mult">×1</em></span>
+      <span class="chip best">Best <b id="best">0</b></span>
       <span class="gauge" id="gauge"><span id="glab">Speed</span><span class="trk"><span class="fill" id="fill"></span></span></span>
     </div>
+    <div class="pop" id="pop" aria-live="polite"></div>
+    <div class="moo" id="moo" hidden>Moo!</div>
     <div class="ov" id="ov">
       <div class="card">
         <h2 id="ovT">Roll it down the lane</h2>
-        <p id="ovP">Tap Push to keep the tire going; it wobbles and falls if it slows. Steer with the arrows. Puddles slow you down; everything else ends the run.</p>
+        <p id="ovP">Push as the stick swings back onto the tire (its tip glows yellow) for a Perfect. Faster rolling multiplies your score up to ×3. Steer with the arrows, mind the crossing cows, and don't let the tire slow down or it falls over.</p>
         <div class="row"><button class="btn" id="go" type="button">Start rolling</button><span class="stat" id="ovS"></span></div>
       </div>
     </div>
@@ -119,7 +134,7 @@ code{font-size:13px;overflow-wrap:anywhere}
     <button class="key push" id="kp" type="button">Push</button>
     <button class="key" id="kr" type="button" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
-  <p class="hint">Keyboard: <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to steer, <kbd>Space</kbd> or <kbd>↑</kbd> to push (hold to keep pushing), <kbd>Enter</kbd> to start.</p>
+  <p class="hint">Keyboard: <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to steer, <kbd>Space</kbd> or <kbd>↑</kbd> to push (time it for a Perfect; hold for steady pushes), <kbd>Enter</kbd> to start.</p>
 </div></main>
 
 <section class="band kit"><div class="wrap">
@@ -128,7 +143,7 @@ code{font-size:13px;overflow-wrap:anywhere}
   <div class="grid">
     <div><h3>Colour</h3><div class="sw" id="sw"></div></div>
     <div class="type"><h3>Type</h3>
-      <div><span style="font:400 44px/1.05 var(--display)">Rolled 412 m</span><small>Display · Lilita One 44 / 36 / 22 · results, titles, HUD figures</small></div>
+      <div><span style="font:400 44px/1.05 var(--display)">New best: 3,615</span><small>Display · Lilita One 44 / 36 / 22 · results, titles, HUD figures</small></div>
       <div><span style="font:800 17px var(--text)">Start rolling</span><small>Label · Nunito 800 17 / 14 · buttons, chips</small></div>
       <div><span style="font:500 16px/1.55 var(--text)">Push to keep it upright; it wobbles when slow.</span><small>Body · Nunito 500 16 / 1.55 · help and rules</small></div>
     </div>
@@ -136,8 +151,9 @@ code{font-size:13px;overflow-wrap:anywhere}
       <div class="demo">
         <button class="btn" type="button">Roll again</button>
         <button class="btn alt" type="button">Secondary</button>
-        <span class="chip">Distance <b>128 m</b></span>
-        <span class="chip best">Best <b>412 m</b></span>
+        <span class="chip">Score <b>1,240</b><em class="mult m3">×3</em></span>
+        <span class="chip best">Best <b>3,615</b></span>
+        <span class="pop perfect">Perfect ×4</span>
         <span class="gauge"><span>Speed</span><span class="trk"><span class="fill" style="width:72%"></span></span></span>
         <span class="gauge low"><span>Push!</span><span class="trk"><span class="fill" style="width:18%"></span></span></span>
       </div>
@@ -164,11 +180,13 @@ const PC=[['Rock','Ends the run',`<path d="M6 36l6-16 14-8 12 8 4 16z" fill="#9a
 ['Crate','Ends the run',`<rect x="9" y="9" width="30" height="30" rx="3" fill="#b5804a" stroke="#2b2826" stroke-width="2.5"/><path d="M11 11l26 26M37 11L11 37" stroke="#7d532b" stroke-width="2.5"/>`],
 ['Log','Blocks half the lane',`<rect x="4" y="18" width="40" height="13" rx="6.5" fill="#6b4a2e" stroke="#2b2826" stroke-width="2.5"/><circle cx="38" cy="24.5" r="4" fill="#d9a86b"/>`],
 ['Puddle','Slows you down',`<ellipse cx="24" cy="27" rx="19" ry="9" fill="#6fb3d2" stroke="#2b2826" stroke-width="2.5"/><path d="M14 25q5-3 10 0" stroke="#d8f0fa" stroke-width="2.5" fill="none" stroke-linecap="round"/>`],
+['Cow','Crosses the lane; ends the run',`<rect x="8" y="16" width="28" height="15" rx="4" fill="#f4efe6" stroke="#2b2826" stroke-width="2.5"/><path d="M14 17h7v8h-7zM26 22h6v8h-6z" fill="#2b2826"/><rect x="34" y="12" width="9" height="10" rx="2" fill="#f4efe6" stroke="#2b2826" stroke-width="2.5"/><rect x="38" y="18" width="6" height="5" rx="2" fill="#e8a0a0"/><path d="M12 31v9M18 31v9M28 31v9M33 31v9" stroke="#2b2826" stroke-width="3" stroke-linecap="round"/>`],
+['Crossing sign','Cows ahead, about 26 m',`<path d="M24 4l18 18-18 18L6 22z" fill="#f2c94c" stroke="#2b2826" stroke-width="2.5" stroke-linejoin="round"/><rect x="16" y="18" width="14" height="7" rx="2" fill="#2b2826"/><rect x="29" y="16" width="5" height="5" fill="#2b2826"/><path d="M24 40v6" stroke="#2b2826" stroke-width="3"/>`],
 ['Ditch','Ends the run',`<path d="M2 18h12l6 14h8l6-14h12v24H2z" fill="#86b24a"/><path d="M14 18l6 14h8l6-14" fill="#5a3a22" stroke="#2b2826" stroke-width="2.5" stroke-linejoin="round"/>`]];
 $('pc').innerHTML=PC.map(([n,d,s])=>`<div><svg viewBox="0 0 48 48">${s}</svg><p><b>${n}</b><br>${d}</p></div>`).join('');
 const TK=[['Radius','10 small · 18 cards and keys · 26 the game frame · round chips'],['Outline','2–3px rubber on every control; 6px on the frame'],['Press shadow','A hard 4px rubber edge, no blur; it collapses to 1px when pressed'],['Spacing','4 · 8 · 12 · 16 · 24 · 32'],['Targets','48px buttons, 64px touch keys']];
 $('tk').innerHTML=TK.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
-const MO=[['Press','120ms drop of 3px on buttons and keys'],['Card','240ms rise on start and result cards'],['Warning','The speed gauge bobs when you must push'],['World','Tire spin, lean and dust follow real speed'],['Reduced motion','UI bobbing and rises switch off']];
+const MO=[['Press','120ms drop of 3px on buttons and keys'],['Card','240ms rise on start and result cards'],['Warning','The speed gauge bobs when you must push'],['Timing','Perfect, Good and Too early pop up over the tire for 0.7s'],['Moo','A speech bubble follows a cow as it starts to cross'],['World','Tire spin, lean and dust follow real speed'],['Reduced motion','UI bobbing and rises switch off']];
 $('mo').innerHTML=MO.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 
 if(!window.THREE){$('boot').textContent='Could not load the 3D library. Check your connection and reload.';}
@@ -241,6 +259,7 @@ for(let i=0;i<20;i++){const a=i/20*Math.PI*2,t=new T.Mesh(trG,trM);t.position.se
 const stick=new T.Group();scene.add(stick);
 {const sg=new T.CylinderGeometry(.03,.045,1,7);sg.translate(0,.5,0);const sm=new T.Mesh(sg,ph(0x9a6a3c));sm.castShadow=true;stick.add(sm);
 const gg=new T.CylinderGeometry(.055,.055,.13,8);gg.translate(0,.08,0);stick.add(new T.Mesh(gg,ph(C.ember)));}
+const tipM=ph(0x3a3531),tip=new T.Mesh(new T.SphereGeometry(.075,8,6),tipM);scene.add(tip);
 const hand=new T.Mesh(new T.SphereGeometry(.13,10,8),ph(C.skin));hand.scale.set(1,.8,1.2);scene.add(hand);
 const UP=new T.Vector3(0,1,0),vA=new T.Vector3(),vB=new T.Vector3(),vD=new T.Vector3();
 
@@ -256,10 +275,59 @@ if(type==='rock'){m.rotation.set(hash(s)*3,hash(s*2)*3,0);m.scale.set(1,.7,1);}
 if(type==='crate')m.rotation.y=(hash(s)-.5)*.5;
 m.castShadow=type!=='puddle';m.receiveShadow=true;scene.add(m);obs.push({type,x,s,m,d,hit:false});}
 function spawn(at){const h=hw(at),c=cx(at),r=Math.random();
+if(at>110&&Math.random()<.16){spawnCows(at);return;}
 if(at>240&&r<.2&&h>2.55){addOb('bale',c-h+.85,at);addOb('rock',c+h-.75,at);return;}
 const ty=at<160?['rock','bale','crate','puddle']:['rock','bale','crate','puddle','log','rock'];const t=ty[Math.random()*ty.length|0];
 if(t==='log'){const sd=Math.random()<.5?-1:1;addOb('log',c+sd*(h-1.45),at);return;}
 const room=Math.max(0,h-OB[t].hx-.25);addOb(t,c+(Math.random()*2-1)*room,at);}
+
+/* ---------- cows and crossing signs ---------- */
+const cowW=ph(0xfffaf0),cowB=ph(0x2b2826),cowP=ph(0xe8a0a0),hornM=ph(0xf3e3c0);
+const legG=new T.CylinderGeometry(.09,.08,.72,6);legG.translate(0,-.36,0);
+const hoofG=new T.CylinderGeometry(.095,.1,.12,6);hoofG.translate(0,-.72,0);
+let herd=[],signs=[];
+function makeCow(){const g=new T.Group(),body=new T.Group();g.add(body);
+const add=(geo,m,x,y,z,par=body)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;par.add(o);return o;};
+add(new T.BoxGeometry(1.7,.85,.8),cowW,0,1.08,0);
+add(new T.BoxGeometry(.62,.5,.04),cowB,-.25,1.12,.41);add(new T.BoxGeometry(.45,.42,.04),cowB,.42,.98,-.41);add(new T.BoxGeometry(.5,.04,.4),cowB,.15,1.51,.05);
+const head=new T.Group();head.position.set(.82,1.3,0);body.add(head);
+add(new T.BoxGeometry(.5,.46,.42),cowW,.25,0,0,head);add(new T.BoxGeometry(.2,.26,.4),cowP,.52,-.1,0,head);
+add(new T.BoxGeometry(.08,.1,.22),cowB,.12,.12,.29,head);add(new T.BoxGeometry(.08,.1,.22),cowB,.12,.12,-.29,head);
+const hg=new T.ConeGeometry(.04,.16,5);add(hg,hornM,.2,.3,.14,head);add(hg,hornM,.2,.3,-.14,head);
+const tail=new T.Group();tail.position.set(-.86,1.4,0);body.add(tail);add(new T.BoxGeometry(.05,.6,.05),cowW,0,-.3,0,tail);add(new T.BoxGeometry(.09,.14,.09),cowB,0,-.62,0,tail);
+const legs=[[.6,.27],[.6,-.27],[-.6,.27],[-.6,-.27]].map(([lx,lz])=>{const l=new T.Group();l.position.set(lx,.74,lz);body.add(l);add(legG,cowW,0,0,0,l);add(hoofG,cowB,0,0,0,l);return l;});
+scene.add(g);return{g,head,tail,legs};}
+function makeSign(at,side){const h=hw(at),g=new T.Group();
+const post=new T.Mesh(new T.CylinderGeometry(.05,.05,1.5,6),postM);post.position.y=.75;post.castShadow=true;g.add(post);
+const plate=new T.Group();plate.position.y=1.55;g.add(plate);
+const rim=new T.Mesh(new T.BoxGeometry(.78,.78,.04),cowB);rim.rotation.z=Math.PI/4;plate.add(rim);
+const face=new T.Mesh(new T.BoxGeometry(.68,.68,.06),ph(C.hay));face.rotation.z=Math.PI/4;plate.add(face);
+const sil=new T.Mesh(new T.BoxGeometry(.34,.16,.08),cowB);sil.position.set(-.03,0,0);plate.add(sil);
+const sh=new T.Mesh(new T.BoxGeometry(.12,.12,.08),cowB);sh.position.set(.17,.06,0);plate.add(sh);
+g.position.set(cx(at)+side*(h+2.75),0,-at);g.rotation.y=-side*.25;scene.add(g);signs.push(g);g.userData.s=at;}
+function addCow(at,side,delay){const h=hw(at),c=cx(at),m=makeCow();
+const o=Object.assign(m,{s:at,c,h,side,dir:-side,x:c+side*(side>0?h+2.45:h+4),mode:'graze',
+spd:1.45+Math.min(.8,at/1500)+Math.random()*.35,trig:38+Math.random()*20-delay,stopT:Math.random()<.3?1.6:0,ph:Math.random()*6,yr:Math.PI/2,y:0,mooed:false});
+herd.push(o);return o;}
+function spawnCows(at){const side=Math.random()<.5?-1:1;makeSign(at-26,-1);addCow(at,side,0);
+if(at>600&&Math.random()<.3)addCow(at+4.5,side,9);}
+const cowGround=o=>{const d=Math.abs(o.x-o.c);return d>o.h+.9&&d<o.h+2.25?-.5:0;};
+function updateCows(dt){for(const o of herd){const d=o.s-s;
+if(o.mode==='graze'&&d<o.trig){o.mode='walk';}
+if(o.mode==='walk'){o.x+=o.dir*o.spd*dt;
+ if(o.stopT>0&&Math.abs(o.x-o.c)<.35){o.mode='stop';}
+ if((o.x-o.c)*o.dir>(o.dir>0?o.h+2.45:o.h+4)){o.mode='done';}}
+else if(o.mode==='stop'){o.stopT-=dt;if(o.stopT<=0)o.mode='walk';}
+const walking=o.mode==='walk';o.ph+=dt*(walking?7*o.spd/1.5:0);
+const sw=walking?Math.sin(o.ph)*.45:0;o.legs[0].rotation.z=o.legs[3].rotation.z=sw;o.legs[1].rotation.z=o.legs[2].rotation.z=-sw;
+const tyr=o.mode==='graze'||o.mode==='done'?Math.PI/2:(o.dir>0?0:Math.PI);o.yr+=(tyr-o.yr)*Math.min(1,dt*4);
+o.head.rotation.z=o.mode==='graze'||o.mode==='stop'||o.mode==='done'?-.55+Math.sin(o.ph*.0+performance.now()/300)*.05:.05*Math.sin(o.ph*2);
+o.tail.rotation.x=Math.sin(performance.now()/260+o.s)*.35;
+o.y+=(cowGround(o)-o.y)*Math.min(1,dt*6);o.g.position.set(o.x,o.y,-o.s);o.g.rotation.y=o.yr;}
+herd=herd.filter(o=>{if(o.s<s-12){scene.remove(o.g);return false}return true;});
+signs=signs.filter(g=>{if(g.userData.s<s-12){scene.remove(g);return false}return true;});}
+const cowHit=o=>{const along=o.mode==='graze'||o.mode==='done';return along?[.45,1.2]:[1.15,.45];};
+const mooV=new T.Vector3();
 
 /* ---------- dust puffs ---------- */
 const puffG=new T.IcosahedronGeometry(.16,0),puffs=[];
@@ -267,21 +335,33 @@ for(let i=0;i<26;i++){const m=new T.Mesh(puffG,new T.MeshLambertMaterial({color:
 let pi=0;const puff=(x,y,z,n=1)=>{for(let k=0;k<n;k++){const p=puffs[pi++%puffs.length];p.t=0;p.vx=(Math.random()-.5)*1.2;p.vy=.5+Math.random()*.6;p.m.position.set(x+(Math.random()-.5)*.3,y,z);p.m.visible=true;}};
 
 /* ---------- state ---------- */
-let best=0;try{best=+localStorage.getItem('blr-best')||0}catch(e){}
+let best=0;try{best=+localStorage.getItem('blr-best-score')||0}catch(e){}
+let jolt=0,score=0,mult=1,since=9,streak=0,perfects=0,topStreak=0;
 let st='title',s=0,x=0,v=6,steer=0,lean=0,yaw=0,base=0,lowT=0,wob=0,pushA=0,pushCd=0,next=45,crashT=0,why='',dir=1,puffT=0,shake=0;
 const keys={l:false,r:false,p:false};
-function reset(){s=0;x=cx(0);v=st==='play'?7.5:6;steer=0;lean=0;yaw=0;base=0;lowT=0;crashT=0;next=st==='play'?40:30;pushA=0;
+function reset(){score=0;mult=1;since=9;streak=0;perfects=0;topStreak=0;herd.forEach(c=>scene.remove(c.g));herd=[];signs.forEach(g=>scene.remove(g));signs=[];$('moo').hidden=true;s=0;x=cx(0);v=st==='play'?7.5:6;steer=0;lean=0;yaw=0;base=0;lowT=0;crashT=0;next=st==='play'?40:30;pushA=0;
 obs.forEach(o=>scene.remove(o.m));obs=[];
 chunks.forEach((c,i)=>fill(c,(i-1)*LEN));trees.forEach((t,i)=>placeTree(t,-10+i*5.4+hash(i)*3));posts.forEach((p,i)=>placePost(p,-10+i*PS));}
 function vmax(){return Math.min(23,14+s/120)}
-function push(){if(st!=='play'||pushCd>0)return;pushCd=.24;v=Math.min(vmax(),v+2.7);pushA=1;puff(x,.15,-s+.5,3);
+const PW=[.48,.68];
+function pop(txt,cls){const e=$('pop');e.className='pop';void e.offsetWidth;e.textContent=txt;e.className='pop go '+cls;}
+function push(auto){if(st!=='play'||pushCd>0)return;
+let g;const t=since;
+if(auto){g=1;streak=0;}
+else if(t<.34){g=-.4;streak=0;jolt=(Math.random()<.5?-1:1)*.22;pop('Too early','early');}
+else if(t>=PW[0]&&t<=PW[1]){g=3.2;streak++;perfects++;topStreak=Math.max(topStreak,streak);score+=5*Math.min(streak,10)*mult;pop(streak>1?`Perfect ×${streak}`:'Perfect','perfect');}
+else if(t<.95){g=2.4;pop('Good','good');}
+else{g=2.2;streak=0;}
+pushCd=auto?.9:.12;since=0;v=Math.max(0,Math.min(vmax(),v+g));pushA=1;puff(x,.15,-s+.5,3);
 const b=$('kp');b.classList.add('on');setTimeout(()=>keys.p||b.classList.remove('on'),130);}
-function start(){st='play';reset();$('ov').hidden=true;cv.focus?.();}
+function start(){st='play';reset();jolt=0;$('mult').className='mult';$('ov').hidden=true;cv.focus?.();}
 function crash(msg,ditch){if(st!=='play')return;st='crash';why=msg;crashT=0;dir=(x-cx(s))>=0||lean<0?-1:1;if(lean>.05)dir=1;
 if(ditch){dir=(x-cx(s))>0?-1:1;}shake=.35;puff(x,.3,-s,8);}
-function endCard(){const m=Math.floor(s),nb=m>best;if(nb){best=m;try{localStorage.setItem('blr-best',best)}catch(e){}}
-$('ovT').textContent=nb?`New best: ${m} m`:`Rolled ${m} m`;$('ovP').textContent=why+'. Give it another go.';
-$('ovS').textContent=`Best ${best} m`;$('go').textContent='Roll again';$('ov').hidden=false;}
+const fmt=n=>Math.floor(n).toLocaleString('en-US');
+function endCard(){const pts=Math.floor(score),nb=pts>best;if(nb){best=pts;try{localStorage.setItem('blr-best-score',best)}catch(e){}}
+$('ovT').textContent=nb?`New best: ${fmt(pts)}`:`Scored ${fmt(pts)}`;
+$('ovP').textContent=`${why}. Rolled ${fmt(s)} m with ${perfects?perfects:'no'} perfect push${perfects===1?'':'es'}${topStreak>1?`, best streak ×${topStreak}`:''}.`;
+$('ovS').textContent=`Best ${fmt(best)}`;$('go').textContent='Roll again';$('ov').hidden=false;}
 
 /* ---------- input ---------- */
 const hold=(el,k)=>{const on=e=>{e.preventDefault();keys[k]=true;el.classList.add('on');if(k==='p')push();},off=()=>{keys[k]=false;el.classList.remove('on');};
@@ -304,22 +384,25 @@ let last=performance.now(),distTxt='',bestTxt='';
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 const c0=cx(s),h0=hw(s),off=x-c0;
 if(st==='play'){
-  pushCd-=dt;if(keys.p&&pushCd<=0)push();
+  pushCd-=dt;if(keys.p&&pushCd<=0&&since>.9)push(true);
   v=Math.max(0,v-(.75+.035*v)*dt);
   const want=(keys.r?1:0)-(keys.l?1:0);steer+=(want-steer)*Math.min(1,dt*9);
   const vx=steer*(1.7+v*.3);x+=vx*dt;s+=v*dt;
+  mult=v>=13?3:v>=8?2:1;score+=v*dt*mult;
   const slow=Math.max(0,Math.min(1,(3.4-v)/3.4));wob+=dt*(3+v*.6);
-  lean+=((-steer*.22)+slow*.42*Math.sin(wob)-lean)*Math.min(1,dt*6);yaw=Math.atan2(-vx,Math.max(v,1))*.8;
+  jolt*=Math.max(0,1-dt*5);lean+=((-steer*.22)+slow*.42*Math.sin(wob)+jolt-lean)*Math.min(1,dt*6);yaw=Math.atan2(-vx,Math.max(v,1))*.8;
   if(v<1.3){lowT+=dt;if(lowT>.9)crash('Ran out of push and toppled');}else lowT=Math.max(0,lowT-dt);
   if(Math.abs(off)>h0+.62)crash('Rolled into the ditch',true);
   for(const o of obs){if(Math.abs(o.s-s)<o.d.hz+.5&&Math.abs(o.x-x)<o.d.hx+.22){
     if(o.type==='puddle'){v=Math.max(0,v-v*2.2*dt);if(!o.hit){o.hit=true;puff(x,.2,-s,4);}}
     else{crash(o.d.crash);v=0;break;}}}
+  for(const o of herd){const[hx,hz]=cowHit(o);if(Math.abs(o.s-s)<hz+.5&&Math.abs(o.x-x)<hx+.22){crash('Ran into a cow');v=0;break;}}
   while(s+125>next){spawn(next);const g=Math.max(9,(13+Math.random()*13)*(1-Math.min(.45,s/3500)));next+=g;}
 }else if(st==='title'){
-  let tgt=cx(s+5);for(const o of obs){const d=o.s-s;if(d>0&&d<16&&o.type!=='puddle'&&Math.abs(o.x-tgt)<o.d.hx+.9){tgt=o.x+(o.x>cx(o.s)?-1:1)*(o.d.hx+1.1);break;}}
+  let tgt=cx(s+5);for(const o of herd){const d=o.s-s;if(d>0&&d<18&&o.mode!=='graze'&&o.mode!=='done'&&Math.abs(o.x-tgt)<2.2){tgt=o.x+(o.x>o.c?-1:1)*2.2;break;}}
+  for(const o of obs){const d=o.s-s;if(d>0&&d<16&&o.type!=='puddle'&&Math.abs(o.x-tgt)<o.d.hx+.9){tgt=o.x+(o.x>cx(o.s)?-1:1)*(o.d.hx+1.1);break;}}
   const vx=Math.max(-4,Math.min(4,(tgt-x)*2));x+=vx*dt;s+=v*dt;steer=vx/4;lean+=(-steer*.2-lean)*Math.min(1,dt*5);yaw=Math.atan2(-vx,v)*.8;
-  pushA=Math.max(pushA,(Math.sin(now/420)>.97)?1:0);
+  if(since>.58){since=0;pushA=1;}
   while(s+125>next){spawn(next);next+=16+Math.random()*12;}
 }else{
   crashT+=dt;v=Math.max(0,v-dt*8);s+=v*dt;
@@ -327,7 +410,7 @@ if(st==='play'){
   lean+=(dir*1.42-lean)*Math.min(1,dt*(crashT<.25?2:5));
   if(crashT>1.1&&$('ov').hidden)endCard();
 }
-pushA=Math.max(0,pushA-dt*3.2);
+pushA=Math.max(0,pushA-dt*3.2);since+=dt;updateCows(dt);
 /* tire pose */
 const y=base+R*Math.cos(lean)+.21*Math.abs(Math.sin(lean));
 yawG.position.set(x,y,-s);yawG.rotation.y=yaw;leanG.rotation.z=lean;spinG.rotation.x-=v*dt/R;
@@ -346,13 +429,19 @@ cam.lookAt(x*.6+cx(s+10)*.4,.6,-s-9);
 back.position.set(cam.position.x,0,cam.position.z);field.position.x=cam.position.x;field.position.z=cam.position.z-150;
 sun.target.position.set(x,0,-s-8);sun.position.set(x-28,34,-s-40);
 vA.set(camX+.95,1.25,-s+3.6-pushA*.7);
-const tipLag=st==='crash'?Math.min(1.2,crashT*2):(1-pushA)*.35;
+const cyc=since<.18?since/.18:since<.5?1-(since-.18)/.32:0;
+const tipLag=st==='crash'?Math.min(1.2,crashT*2):cyc*.55;
 vB.set(x+Math.sin(lean)*.1,y+.05,-s+R+.02+tipLag);
 vD.subVectors(vB,vA);const len=vD.length();stick.position.copy(vA);stick.quaternion.setFromUnitVectors(UP,vD.normalize());stick.scale.set(1,len,1);
-hand.position.copy(vA);
+hand.position.copy(vA);tip.position.copy(vB);
+const ready=st==='play'&&since>=PW[0]&&since<=PW[1];tipM.color.setHex(ready?C.hay:0x3a3531);tipM.emissive.setHex(ready?0x6b5200:0);$('kp').classList.toggle('ready',ready);
+/* moo bubble over the nearest cow that is starting to cross */
+let mc=null;for(const o of herd){const d=o.s-s;if(o.mode==='walk'&&d>4&&d<70&&Math.abs(o.x-o.c)>o.h-.5){mc=o;break;}}
+const mb=$('moo');if(mc){mooV.set(mc.x+(mc.dir>0?.9:-.9),2,-mc.s).project(cam);
+ if(mooV.z<1){mb.hidden=false;mb.style.left=((mooV.x+1)/2*stage.clientWidth)+'px';mb.style.top=((1-mooV.y)/2*stage.clientHeight)+'px';}else mb.hidden=true;}else mb.hidden=true;
 /* HUD */
-const dTxt=Math.floor(s)+' m';if(dTxt!==distTxt){distTxt=dTxt;$('dist').textContent=dTxt;}
-const bTxt=best+' m';if(bTxt!==bestTxt){bestTxt=bTxt;$('best').textContent=bTxt;}
+const dTxt=fmt(score)+'|'+mult;if(dTxt!==distTxt){distTxt=dTxt;$('score').textContent=fmt(score);const me=$('mult');me.textContent='×'+mult;me.className='mult m'+mult;}
+const bTxt=fmt(best);if(bTxt!==bestTxt){bestTxt=bTxt;$('best').textContent=bTxt;}
 $('fill').style.width=Math.round(Math.min(1,v/vmax())*100)+'%';
 const low=st==='play'&&v<3.6;$('gauge').classList.toggle('low',low);$('glab').textContent=low?'Push!':'Speed';
 ren.render(scene,cam);requestAnimationFrame(frame);}

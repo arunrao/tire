@@ -12,12 +12,12 @@ An old childhood pastime, rolling a hoop down a lane with a stick, rebuilt as a 
 |---|---|---|
 | Sky | `#8ec5e0` | Backdrop, the demo panel, focus rings |
 | Haze | `#f6d7a6` | Horizon and fog |
-| Meadow | `#86b24a` | Verges and fields; the speed bar at a healthy speed |
+| Meadow | `#86b24a` | Verges and fields; the speed bar at a healthy speed; the ×2 badge |
 | Dust | `#e0b276` | The lane itself |
 | Mud | `#5a3a22` | Ditches. **Always means danger.** |
 | Rubber | `#2b2826` | The tire, every outline, ink on light surfaces |
-| Ember | `#ee5a36` | Push button, warnings, the stick's grip |
-| Hay | `#f2c94c` | Hay bales and the best-score chip |
+| Ember | `#ee5a36` | Push button, warnings, "Too early", the ×3 badge, the stick's grip |
+| Hay | `#f2c94c` | Hay bales, the best-score chip, "Perfect", the glowing stick tip, the Push button's ready ring, the crossing sign |
 
 The 3D scene uses slightly deeper, lit versions of these colours (for example lane dust `#d9a96c`, ditch mud `#4a2f1b`) so they read correctly under the warm sun and fog.
 
@@ -62,6 +62,10 @@ Both load from Google Fonts with system fallbacks (`Arial Rounded MT Bold`, `sys
 - **HUD chip:** round, card-colour fill, label in Nunito 800 with the value in Lilita One. The **Best** variant has a Hay fill.
 - **Speed gauge:** a chip holding a round track. The fill is Meadow normally. Below about 3.6 m/s it turns Ember, the label changes to "Push!" and the chip bobs.
 - **Touch key:** 64 px tall, 18 px radius, panel fill. The Push key is Ember and wider than the arrow keys.
+- **Multiplier badge:** a small round badge inside the Score chip in Lilita One: plain for ×1, Meadow for ×2, Ember for ×3.
+- **Timing pop-up:** Lilita One at 24–34 px with a Rubber outline, just above the tire. "Perfect ×N" in Hay, "Good" in card colour, "Too early" in Ember. It pops in, rises and fades over 0.7 s.
+- **Push ready ring:** during the Perfect window the Push key lightens and gains a 4 px Hay ring, matching the glowing stick tip.
+- **Moo bubble:** a card-colour speech bubble with a Rubber outline and tail, pinned above a cow as it starts to cross.
 - **Result card:** card-colour fill, 3 px outline, 6 px press shadow, rises in over 240 ms.
 
 ## Pieces on the lane
@@ -73,6 +77,8 @@ Both load from Google Fonts with system fallbacks (`Arial Rounded MT Bold`, `sys
 | Crate | Wooden box | Ends the run |
 | Log | Bark-brown log across half the lane | Ends the run |
 | Puddle | Shiny blue disc | Slows you down |
+| Cow | White low-poly cow with black patches, pink muzzle and horns | Ends the run. Grazes beside the lane, then crosses |
+| Crossing sign | Hay diamond with a Rubber rim and a cow silhouette on a post | Warns of cows 26 m ahead |
 | Ditch | Dark mud trench on both sides | Ends the run |
 
 ## 3D style
@@ -89,8 +95,11 @@ Both load from Google Fonts with system fallbacks (`Arial Rounded MT Bold`, `sys
 | Press | 120 ms, 3 px drop on buttons and keys |
 | Card | 240 ms rise and fade-in |
 | Warning | The speed gauge bobs 3 px every 0.5 s while you need to push |
+| Timing | Rating pop-up: 0.7 s pop, rise and fade |
+| Stick swing | Pulls back for 0.18 s, returns to the tire at 0.5 s; the tip glows during the Perfect window |
+| Cows | Legs swing with walking speed, the head dips to graze, the tail sways, the body turns to cross |
 | World | Tire spin, lean, wobble and dust follow the real speed |
-| Reduced motion | Interface animations (card rise, gauge bob) turn off under `prefers-reduced-motion` |
+| Reduced motion | Interface animations (card rise, gauge bob, pop-up movement) turn off under `prefers-reduced-motion` |
 
 ## Don'ts
 
