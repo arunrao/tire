@@ -368,9 +368,9 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 **`css/style.css`** opens with a short design brief comment. Then come the design tokens in `:root` (colours, radii, the press shadow, font stacks) and the styles for the page, HUD, overlay card, buttons, touch pad, timing pop-up, Moo bubble, sound button and Lane kit. It has light and dark themes via `light-dark()` and `data-theme`, and a phone layout below 600 px.
 
 **`index.html` markup:**
-- the header
+- a slim title bar with the game's name and a link down to the Lane kit
 - the game "stage": canvas, HUD with score and multiplier, speed gauge and sound button `#snd`, the timing pop-up `#pop`, the cow bubble `#moo`, the overlay card (world buttons `#wpick`, tire picker `#pick`) and the voice-line bubble `#say`
-- the touch pad and a keyboard hint
+- the touch pad, a keyboard hint and a one-line description of the game
 - the **Lane kit** section documenting the design system
 
 **`js/kit.js`:** the `$` helper, the Lane kit arrays (`SW` colours, `PC` pieces, `TK` shape tokens, `MO` motion) rendered into the page, and the loader.
@@ -564,6 +564,7 @@ Before sharing a new version, check:
 - [ ] Each obstacle type ends the run with its own message, and puddles only slow the tire.
 - [ ] Steering off the lane drops the tire into the ditch.
 - [ ] The end card shows score, cause, distance, perfect pushes and best streak; a new best updates the yellow chip and survives a page reload.
+- [ ] The game starts just under the slim title bar, and the whole game frame plus the touch keys fit on screen without scrolling, from 1100 × 700 up and on phones (360 × 640 and up).
 - [ ] Phone layout (about 390 px wide): HUD, card and touch pad all fit, with no sideways scroll. On a 360 × 640 phone the card still fits (tire icons hide), and the HUD stays on one row with five-digit scores.
 - [ ] The start card has **Country lane** and **Mumbai gully** buttons; clicking one or pressing G switches the scene behind the card, and the choice survives a reload.
 - [ ] The gully shows chawl buildings with shop boards, awnings, laundry and lit windows, wires with kites, yellow-and-black kerbs and a skyline, with no country trees or fence. Switching back brings the trees and fence back, with no gully pieces left.

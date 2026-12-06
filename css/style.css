@@ -3,7 +3,8 @@
    PICTURE a low-poly golden-hour lane in three.js: dusty ruts, muddy ditches, poplars, a tire and the stick pushing it
    COLOUR dust ochre ground, rubber ink, meadow green, ember for push and danger, hay yellow for best
    TYPE Lilita One (fairground poster lettering) + Nunito (rounded, friendly text)
-   LAYOUT modest title, then the game framed like a toy box with HUD on its lid; controls under it; the design kit below */
+   LAYOUT the game comes first: a slim title bar, then the game framed like a toy box filling the screen height,
+   with the HUD on its lid; controls and one line of help under it; the design kit below */
 :root{color-scheme:light dark;
 --bg:light-dark(#f1d7a6,#1c1712);--panel:light-dark(#fbecd0,#29211a);--ink:light-dark(#2b2018,#f6e8d0);--muted:light-dark(#6b5440,#c4ae90);--line:light-dark(#d8b884,#47392b);
 --sky:#8ec5e0;--haze:#f6d7a6;--meadow:#86b24a;--dust:#e0b276;--mud:#5a3a22;--rubber:#2b2826;--ember:#ee5a36;--ember-d:#b33c1d;--hay:#f2c94c;
@@ -19,11 +20,15 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;letter-spac
 h1{font-size:clamp(34px,5vw,50px)}
 h2{font-size:clamp(28px,3.6vw,38px)}
 h3{font-size:22px;margin-bottom:12px}
-.top{padding-bottom:14px}
-.top .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 32px}
-.top p{margin:0;max-width:560px;color:var(--muted)}
+.top{padding-block:10px 10px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top h1{font-size:clamp(22px,2.6vw,30px)}
+.kitlink{color:var(--muted);font-weight:800;font-size:14px;text-decoration:none;border-bottom:2px solid var(--line)}
+.kitlink:hover{color:var(--ink)}
+.kitlink:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:4px}
+.about{text-align:center;color:var(--muted);font-size:14px;margin:6px auto 0;max-width:640px}
 .game{padding-top:0}
-.stage{position:relative;height:clamp(360px,64svh,640px);border:6px solid var(--rubber);border-radius:var(--r-l);overflow:hidden;background:var(--sky);box-shadow:var(--press) color-mix(in srgb,var(--rubber) 55%,transparent);touch-action:none;user-select:none;-webkit-user-select:none}
+.stage{position:relative;height:clamp(360px,calc(100svh - 168px),780px);border:6px solid var(--rubber);border-radius:var(--r-l);overflow:hidden;background:var(--sky);box-shadow:var(--press) color-mix(in srgb,var(--rubber) 55%,transparent);touch-action:none;user-select:none;-webkit-user-select:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
 .chip{display:inline-flex;align-items:baseline;gap:6px;background:#fff6e4;color:var(--rubber);border:2px solid var(--rubber);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--rubber)}
@@ -131,7 +136,7 @@ kbd{font:800 13px var(--text);border:2px solid var(--line);border-bottom-width:3
 code{font-size:13px;overflow-wrap:anywhere}
 .boot{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--rubber)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.stage{height:clamp(340px,58svh,520px);border-width:4px}.hud{left:8px;right:8px;top:8px;gap:6px}.chip{font-size:12px;padding:3px 9px}.chip b{font-size:18px}.gauge{font-size:12px;padding:5px 9px}.snd{width:34px;height:34px}.ov{padding-top:52px}.tcard .bars{display:none}.tcard svg{width:38px;height:38px}.tcard b{font-size:13px}.tdesc{display:none}.gauge .trk{width:44px}.card h2{font-size:26px}.wopt{font-size:13px;padding:6px 8px}.say{right:8px;bottom:8px}.ov:not([hidden])~.say{top:6px}.say b{font-size:17px}.card p{margin:6px 0 10px}.gauge #glab{display:none}.card p{font-size:15px}.card{padding:16px}.hint{display:none}}
+@media(max-width:600px){.stage{height:clamp(330px,calc(100svh - 150px),620px);border-width:4px}.top{padding-block:8px}.hud{left:8px;right:8px;top:8px;gap:6px}.chip{font-size:12px;padding:3px 9px}.chip b{font-size:18px}.gauge{font-size:12px;padding:5px 9px}.snd{width:34px;height:34px}.ov{padding-top:52px}.tcard .bars{display:none}.tcard svg{width:38px;height:38px}.tcard b{font-size:13px}.tdesc{display:none}.gauge .trk{width:44px}.card h2{font-size:26px}.wopt{font-size:13px;padding:6px 8px}.say{right:8px;bottom:8px}.ov:not([hidden])~.say{top:6px}.say b{font-size:17px}.card p{margin:6px 0 10px}.gauge #glab{display:none}.card p{font-size:15px}.card{padding:16px}.hint{display:none}}
 @media(max-width:430px){.chip{font-size:0;gap:5px}.chip .mult{font-size:14px}}
 @media(max-width:380px){.chip b{font-size:16px}.chip{padding:3px 8px}.gauge .trk{width:34px}}
 @media(max-width:600px) and (max-height:720px){.tcard svg{display:none}.tcard{padding:9px 4px}.card h2{font-size:23px}.card p{font-size:14px;line-height:1.35;margin:4px 0 8px}.ov{padding-top:48px}.card{padding:12px 14px}.wpick{margin-bottom:6px}}

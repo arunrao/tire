@@ -34,6 +34,10 @@ Kerb stones alternate Hay and Rubber, the gas cylinder is red, and the dusk ligh
 
 The 3D scene uses slightly deeper, lit versions of these colours (for example lane dust `#d9a96c`, ditch mud `#4a2f1b`) so they read correctly under the warm sun and fog.
 
+### Page layout
+
+The game comes first. The page opens with a slim title bar (the name in Lilita One and a quiet link to this kit), then the game frame, sized to fill the screen height (the window height minus about 170 px, between 360 and 780 px) so the whole frame and the touch keys below it fit without scrolling, on phones too. Help and a one-line description sit under the touch keys, and the kit follows below. Rules and choices live on the game's own start card, not in text above the game.
+
 ### Page themes
 
 The page around the game follows the viewer's theme through CSS `light-dark()`:
