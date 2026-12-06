@@ -11,7 +11,7 @@ const KEY=process.env.ELEVENLABS_API_KEY;if(!KEY){console.error('Set ELEVENLABS_
    driver speaks the drivers' lines (moments in DRIVER), crowd everyone else's */
 const SETS=[
  {name:'Mumbai',lines:'LINES',dir:'',voices:{crowd:['Bunty','7b9mYhmnp0y2qSH1FnBL'],driver:['Raju','zT03pEAEi0VHKciJODfn']}},
- {name:'Manila',lines:'LINES_MNL',dir:'manila/',voices:null}];
+ {name:'Manila',lines:'LINES_MNL',dir:'manila/',voices:{crowd:['Pocholo','XZXkjLOwX1a5QsrVLIzM'],driver:['Alexander','sXmQtIh1TPtty63PTU6Q']}}];
 const DRIVER=new Set(['auto','autohit']);
 const SETTINGS={stability:.35,similarity_boost:.8,style:.6},MODEL='eleven_multilingual_v2';
 const src=fs.readFileSync('js/voice.js','utf8');

@@ -27,7 +27,7 @@ ${table(grab('LINES'),'',{devanagari:true})}Some lines appear under more than on
 
 ## Manila
 
-${voiced('LINES_MNL')?'Clips are in `audio/voice/manila/`.':'**Not voiced yet:** these lines show as bubbles only until their clips are made and `LINES_MNL` is added to `VOICED` in `js/voice.js`. Clips go in `audio/voice/manila/`.'} The spoken text (in \`js/voice.js\`) spells out contractions like *’yan* as *yan* so the voice reads them cleanly.
+${voiced('LINES_MNL')?'Voices: *Alexander* (loud and clear) for the jeepney and tricycle drivers, *Pocholo* (friendly and youthful) for everyone else. Clips are in `audio/voice/manila/`; each lasts 0.6–1.6 s.':'**Not voiced yet:** these lines show as bubbles only until their clips are made and `LINES_MNL` is added to `VOICED` in `js/voice.js`. Clips go in `audio/voice/manila/`.'} The spoken text (in \`js/voice.js\`) spells out contractions like *’yan* as *yan* so the voice reads them cleanly.
 
 ${table(grab('LINES_MNL'),'manila/',{devanagari:false})}## Changing or adding lines
 

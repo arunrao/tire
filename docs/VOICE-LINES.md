@@ -147,7 +147,7 @@ Some lines appear under more than one moment, for example *Theek se chala na, ga
 
 ## Manila
 
-**Not voiced yet:** these lines show as bubbles only until their clips are made and `LINES_MNL` is added to `VOICED` in `js/voice.js`. Clips go in `audio/voice/manila/`. The spoken text (in `js/voice.js`) spells out contractions like *’yan* as *yan* so the voice reads them cleanly.
+Voices: *Alexander* (loud and clear) for the jeepney and tricycle drivers, *Pocholo* (friendly and youthful) for everyone else. Clips are in `audio/voice/manila/`; each lasts 0.6–1.6 s. The spoken text (in `js/voice.js`) spells out contractions like *’yan* as *yan* so the voice reads them cleanly.
 
 ### A run starts
 

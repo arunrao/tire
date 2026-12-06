@@ -49,7 +49,7 @@ const voiceSet=()=>WID==='manila'?{L:LINES_MNL,dir:'manila/'}:{L:LINES,dir:''};
    robotic, so it isn't used. A world's clips load and decode in the background on the first tap that turns sound on
    (or when you switch to that world), then play through the game's Web Audio mix with no delay. A line whose clip
    hasn't loaded (or failed) shows as a bubble only. VOICED lists the line sets that have clips. */
-const VOICED=[[LINES,'']];
+const VOICED=[[LINES,''],[LINES_MNL,'manila/']];
 const CLIPS=new Set(VOICED.flatMap(([L,dir])=>Object.entries(L).flatMap(([k,ls])=>ls.map((_,i)=>dir+k+'-'+(i+1)))));
 const VBUF={},vReq=new Set();let vSrcs=[],vEnd=0;
 function loadVoices(){if(!ac)return;const{dir}=voiceSet();

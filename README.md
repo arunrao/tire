@@ -6,7 +6,7 @@ A small 3D browser game about the old pastime of rolling a hoop with a stick, re
   - a dusty **country lane** at sunset, with hills, hay bales, logs, crossing cows and muddy ditches;
   - a **Mumbai gully** at dusk, a flat, narrow street between old chawl buildings, with water drums, gas cylinders, fruit carts, potholes, street dogs and autorickshaws;
   - a **Manila street** after the rain, between sari-sari stores and corrugated-sheet houses under tangled wires and fiesta bunting, with jeepneys, tricycles, roosters darting across, fishball carts and floods.
-- **Cheeky street commentary:** the neighbours shout lines like *"Abey, gir gaya!"* in Bambaiya (Mumbai street Hindi) or *"Ay, nako! Natumba!"* in Manila's Taglish, shown in a speech bubble with an English translation. The Mumbai lines are voiced, in two Hindi voices made with ElevenLabs and shipped with the game; Manila's voices are being chosen.
+- **Cheeky street commentary:** the neighbours shout lines like *"Abey, gir gaya!"* in Bambaiya (Mumbai street Hindi) or *"Ay, nako! Natumba!"* in Manila's Taglish, shown in a speech bubble with an English translation. Every line is voiced, in two voices per city made with ElevenLabs and shipped with the game.
 
 - **Three tires to choose from:** a light cycle tire (the default), a scooter tire and a heavy car tire. Each handles differently and keeps its own best score in each world.
 - **No build step.** Plain HTML, CSS and JavaScript files: `index.html`, one stylesheet and eleven small scripts. Open it straight from disk or host it anywhere static.
@@ -258,7 +258,7 @@ The Bambaiya lines:
 
 Manila has the same moments in Taglish, plus two of its own: a rooster crossing (*Uy, manok! Iwasan mo!*, Hey, a chicken! Dodge it!) and a flood (*Baha na naman!*, Flooded again!). Some others: *Ay, nako!* (Oh no!) · *Petmalu, pare!* (Awesome, mate!) · *Sa'yo ba 'tong kalsada?* (Is this your road?) · *Bayad po, isa!* (One fare, please!, said when you hit a jeepney). [`docs/VOICE-LINES.md`](docs/VOICE-LINES.md) has them all.
 
-- **Voices.** Every Mumbai line has a clip, `audio/voice/<moment>-<n>.mp3`, which plays with its bubble when sound is on. They were generated once with ElevenLabs text-to-speech from the Devanagari: *Raju* (middle-aged) voices the auto drivers and *Bunty* (young, cheeky) everyone else. The files ship with the game (53 clips, about 0.5 MB), so nothing is generated or fetched from a voice service while you play. Manila's clips will go in `audio/voice/manila/`; until then its lines are bubbles only. [`docs/VOICE-LINES.md`](docs/VOICE-LINES.md) lists every line with its file name, and how to change one with `tools/voices.js`.
+- **Voices.** Every Mumbai line has a clip, `audio/voice/<moment>-<n>.mp3`, which plays with its bubble when sound is on. They were generated once with ElevenLabs text-to-speech from the Devanagari: *Raju* (middle-aged) voices the auto drivers and *Bunty* (young, cheeky) everyone else. The files ship with the game (53 clips, about 0.5 MB), so nothing is generated or fetched from a voice service while you play. Manila's 52 clips are in `audio/voice/manila/`, from the Taglish text: *Alexander* voices the jeepney and tricycle drivers and *Pocholo* everyone else (about 0.5 MB more). [`docs/VOICE-LINES.md`](docs/VOICE-LINES.md) lists every line with its file name, and how to change one with `tools/voices.js`.
   - An earlier version spoke the lines with the browser's built-in text-to-speech. It sounded robotic and comical, and most Hindi voices are a flat female voice, so it was removed.
 - Lines are at least 2.2 s apart, so they never pile up. Crash and new-best lines always show; the new-best clip waits for the crash clip to finish.
 - A world's clips load in the background after your first click, tap or key press (the same tap that starts the sound), or when you switch to that world, and are decoded up front, so each plays the instant its moment comes. A line whose clip hasn't loaded yet just shows its bubble. Turning sound off stops a clip at once.
@@ -540,7 +540,7 @@ The main values to change. **File** is the file under `js/`; **Where** is the fu
 | Wires and kites | gully.js | `placeWire()` | every 9–19 m, 7.6–9.2 m high; kite on 40% (Mumbai), bunting on 55% (Manila) |
 | Manila buildings | manila.js | `FAC_MNL` | 12 facades, 9 with boards, 5 with a corrugated top floor; hoops every 80–170 m |
 | Voice line gap | voice.js | `say()` | at least `2.2` s; bubble shows `2.6` s |
-| Voiced lines | voice.js | `VOICED`, `CLIPS` | all 53 Mumbai lines; Manila's 52 not yet; clip volume `1.2` in `playClip()` |
+| Voiced lines | voice.js | `VOICED`, `CLIPS` | all 53 Mumbai and 52 Manila lines; clip volume `1.2` in `playClip()` |
 | When lines play | game.js | `say(...)` calls | too early 30%; Perfect at streak 3, 6 and every 10; Push! at most every 5 s; cow 50% |
 | Camera field of view | game.js | `ResizeObserver` | 60°, or 72° when taller than wide |
 
@@ -571,7 +571,7 @@ The game and its page share one small design system, the **Lane kit**. It is sho
 
 - No music, and there's no volume slider: sound is simply on or off. Voice lines can't be turned off separately from other sounds.
 - Voice lines are generated speech: a word can occasionally sound slightly off. Any clip can be redone (see [`docs/VOICE-LINES.md`](docs/VOICE-LINES.md)).
-- Manila's lines are not voiced yet; they show as bubbles. The Taglish lines would also benefit from a check by a native speaker.
+- The Taglish lines would benefit from a check by a native speaker.
 - Sound starts only after your first click, tap or key press, as browsers require.
 - Best score is stored only in each browser; there is no online leaderboard.
 - Needs network access on first load for three.js and the fonts.
@@ -617,6 +617,6 @@ Before sharing a new version, check:
 - [ ] Manila shows its own shop fronts (sari-sari windows, the vulcanizing shop's tires, bread rolls, painted warnings), corrugated top floors, bunting and double wires, white-and-black kerbs, basketball hoops and a bright sky, with no kites; switching back to Mumbai brings the kites and yellow kerbs back, with no hoops or bunting left.
 - [ ] In Manila, jeepneys and tricycles come towards you with Beep beep! and Meep meep! bubbles and end the run head-on ("Ran into a jeepney"); tricycles overtake like autos. Roosters dash across and cost speed with a Squawk!; floods slow you with a splash; crates and fishball carts end the run. Voice bubbles are in Taglish.
 - [ ] Voice bubbles appear at the start of a run, on Perfect streaks, on crashes and on a new best, with an English line under each, whether sound is on or off. While the end card is open on narrower screens, the bubble shows at the top instead.
-- [ ] No `audio/voice/` files are requested before the first tap; after it, all 53 load once with no 404s. Clips play with their bubbles when sound is on (auto drivers in the older voice), the new-best clip waits for the crash clip, and turning sound off stops a clip at once.
+- [ ] No `audio/voice/` files are requested before the first tap; after it, the current world's clips load once with no 404s (53 for Mumbai and the country, 52 more from `manila/` on switching to Manila). Clips play with their bubbles when sound is on (drivers in the older voice), the new-best clip waits for the crash clip, and turning sound off stops a clip at once.
 - [ ] Holding or tapping Space during the crash animation doesn't skip the end card, and the best score is still saved.
 - [ ] Light and dark system themes both read well.
