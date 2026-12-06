@@ -7,7 +7,7 @@ let ac=null,master=null,armed=false;
 function audio(){if(!snd||!armed)return null;
 if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination);}
 if(ac.state==='suspended')ac.resume().catch(()=>{});return ac;}
-const arm=()=>{armed=true;audio();};
+const arm=()=>{armed=true;audio();if(typeof loadVoices==='function')loadVoices();};
 function moo(pan,vol){const a=audio();if(!a)return;const t=a.currentTime+.02,d=1.15;
 const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45*vol,t+.14);g.gain.setValueAtTime(.45*vol,t+d-.35);g.gain.exponentialRampToValueAtTime(.0001,t+d);
 const f=a.createBiquadFilter();f.type='lowpass';f.Q.value=5;f.frequency.setValueAtTime(300,t);f.frequency.linearRampToValueAtTime(950,t+.35);f.frequency.linearRampToValueAtTime(480,t+d);

@@ -1,8 +1,8 @@
-# Voice lines: recording script
+# Voice lines
 
-The neighbours in Back Lane Roller shout these lines. The game shows each one as a speech bubble with its English meaning. To have a line spoken too, record it and add it to the game (see the end of this file).
+The neighbours in Back Lane Roller shout these lines. The game shows each one as a speech bubble with its English meaning and, when sound is on, plays its recording from `audio/voice/`.
 
-**The voice:** an unseen Mumbai neighbour, or the chaiwala across the street: one person or several, men or women. Teasing, loud and quick, like shouting from a balcony, with a grin rather than anger. Keep each line under 2 seconds if you can, since lines come at least 2.2 s apart.
+**The voices:** generated once with ElevenLabs text-to-speech from the Devanagari text, using two voices from its Hindi voice library: *Raju* (middle-aged, natural) for the auto drivers (`auto` and `autohit`), and *Bunty* (young and cheeky) for everyone else. The MP3s ship with the game; nothing is generated or fetched from ElevenLabs while playing. Each line lasts 0.5–2.1 s.
 
 ## A run starts
 
@@ -137,13 +137,13 @@ The neighbours in Back Lane Roller shout these lines. The game shows each one as
 | `best-2.mp3` | Tu toh hero nikla, re! | तू तो हीरो निकला, रे! | You turned out a hero! |
 | `best-3.mp3` | Ek number! Naya record! | एक नंबर! नया रिकॉर्ड! | Top class! New record! |
 
-Some lines appear under more than one moment. For example, *Theek se chala na, gadhe!* is `topple-2`, `gutter-3` and `ditch-2`. Record it once and copy the file to each name.
+Some lines appear under more than one moment, for example *Theek se chala na, gadhe!* (`topple-2`, `gutter-3`, `ditch-2`). Each has its own file, so the takes differ slightly.
 
-## Adding recordings to the game
+## Changing or adding lines
 
-1. Record each line, trim the silence at both ends, and save it as an MP3 (mono, 64–96 kbps is plenty) named as in the tables, for example `start-2.mp3`.
-2. Put the files in `audio/voice/`.
-3. In `js/voice.js`, add each name, without `.mp3`, to `CLIPS`, for example `const CLIPS=new Set(["start-1","start-2","hit-1"]);`.
-4. Reload. A listed line plays its clip when sound is on; any line without a clip still shows its bubble, silently.
+1. Edit the line in `LINES` in `js/voice.js`. A new line takes the next number in its moment.
+2. Regenerate its clip from the repository root: `ELEVENLABS_API_KEY=... node tools/voices.js hit-2` (name the ids to redo; with no ids it makes every clip that's missing). It needs curl and ffmpeg, and trims the silence at both ends. The key is read from the environment only: never commit it.
+3. Regenerate this file: it is built from `LINES`.
+4. Listen to the new clip. Text-to-speech can misread a word; rerunning gives a different take. Rewording the Devanagari also helps.
 
-You don't need every line: start with a few favourites. The game never requests a file that isn't listed in `CLIPS`, so missing files cause no errors.
+To use your own recordings instead, save a mono MP3 under the same name. To leave a line unvoiced, take its id out of `CLIPS` in `js/voice.js`; it then shows as a bubble only.

@@ -2,7 +2,7 @@
    Cheeky Bambaiya (Mumbai street Hindi) commentary. Every line shows in a speech bubble (#say) with an
    English gloss, sound on or off. A line with a recorded clip listed in CLIPS is also played when sound is on.
    say(kind) picks a line for a moment in the game; lines don't repeat back to back.
-   Uses: $ (kit.js), snd and armed (audio.js). */
+   Uses: $ (kit.js), audio(), ac and master (audio.js). */
 /* each line: [romanised, Devanagari, English] */
 const LINES={
  start:[['Chal, shuru kar!','चल, शुरू कर!','Go on, get started!'],['Chalo bantai, dhakka maar!','चलो बंटाई, धक्का मार!','Come on mate, give it a push!'],['Chal bhidu, dikha de!','चल भिडू, दिखा दे!','Go on pal, show them!']],
@@ -21,16 +21,24 @@ const LINES={
  autohit:[['Auto se bhid gaya!','ऑटो से भिड़ गया!','Crashed into an auto!'],['Baith ja, meter chalu hai!','बैठ जा, मीटर चालू है!','Hop in, the meter\u2019s running!'],['Dikhta nahi kya? Auto hai, auto!','दिखता नहीं क्या? ऑटो है, ऑटो!','Can\u2019t you see? It\u2019s an auto!']],
  cow:[['Arre, gaay! Side se le!','अरे, गाय! साइड से ले!','Oi, a cow! Go round it!'],['Gaay ko thokega kya?','गाय को ठोकेगा क्या?','Gonna hit the cow, are you?']],
  best:[['Apun ka naya record!','अपुन का नया रिकॉर्ड!','A new record for us!'],['Tu toh hero nikla, re!','तू तो हीरो निकला, रे!','You turned out a hero!'],['Ek number! Naya record!','एक नंबर! नया रिकॉर्ड!','Top class! New record!']]};
-/* Recorded clips. The browser's own text-to-speech sounded robotic and silly, so it isn't used.
-   To add a voice, record a line as audio/voice/<id>.mp3, where id is the moment and the line's number
-   from 1 (start-2 is "Chalo bantai, dhakka maar!"; docs/VOICE-LINES.md lists them all), then add the id here.
-   Lines without a clip show as a bubble only, and the game never asks for a file that isn't listed. */
-const CLIPS=new Set([]);
-let clip=null;
-const stopVoice=()=>{if(clip){clip.pause();clip=null;}};
-function playClip(id,cut){if(!CLIPS.has(id)||!snd||!armed)return;
- const go=()=>{const a=new Audio('audio/voice/'+id+'.mp3');a.volume=.9;clip=a;a.play().catch(()=>{});};
- if(clip&&!clip.ended&&!clip.paused&&!cut){const c=clip;c.addEventListener('ended',()=>{if(clip===c)go();},{once:true});}else{stopVoice();go();}}
+/* Recorded clips, one per line: audio/voice/<id>.mp3, where id is the moment and the line's number from 1
+   (start-2 is "Chalo bantai, dhakka maar!"; docs/VOICE-LINES.md lists them all). They were generated once with
+   ElevenLabs (auto drivers in one voice, everyone else in another) and ship with the game; nothing is generated
+   or fetched from a voice service while playing. The browser's own text-to-speech sounded robotic, so it isn't used.
+   All clips load and decode in the background on the first tap that turns sound on, then play through the
+   game's Web Audio mix with no delay. A line whose clip hasn't loaded (or failed) shows as a bubble only.
+   To leave a line unvoiced, take its id out of CLIPS. */
+const CLIPS=new Set(Object.entries(LINES).flatMap(([k,L])=>L.map((_,i)=>k+'-'+(i+1))));
+const VBUF={};let vLoading=false,vSrcs=[],vEnd=0;
+function loadVoices(){if(vLoading||!ac)return;vLoading=true;
+ for(const id of CLIPS)fetch('audio/voice/'+id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))
+  .then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(d=>{VBUF[id]=d;}).catch(()=>{});}
+const stopVoice=()=>{for(const v of vSrcs)try{v.stop()}catch(e){}vSrcs=[];vEnd=0;};
+/* a clip waits for the one playing to finish unless cut is set */
+function playClip(id,cut){const a=audio();if(!a||!CLIPS.has(id))return;loadVoices();const b=VBUF[id];if(!b)return;
+ const now=a.currentTime;let at=now;if(vEnd>now&&!cut)at=vEnd;else stopVoice();
+ const src=a.createBufferSource(),g=a.createGain();src.buffer=b;g.gain.value=1.2;src.connect(g);g.connect(master);src.start(at);
+ vSrcs.push(src);src.onended=()=>{vSrcs=vSrcs.filter(v=>v!==src);};vEnd=at+b.duration;}
 let sayT=0,sayHide=0;const lastLine={};
 /* kind: a key of LINES. Lines are at least 2.2 s apart unless force is set. cut stops a clip still playing;
    without it the new clip waits its turn. delay (ms) holds the line back. */
