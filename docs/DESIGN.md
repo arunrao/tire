@@ -1,6 +1,6 @@
 # Lane kit: the Back Lane Roller design system
 
-One palette, two typefaces and a handful of toy-like components, shared by the 3D world and the page around it. The live version of this kit is the **Lane kit** section at the bottom of `index.html`.
+One palette, two typefaces and a handful of toy-like components, shared by the 3D world and the page around it. The live version of this kit is the **Lane kit** section at the bottom of the game page. Its tokens are defined at the top of `css/style.css`, its content (swatches, pieces, tokens, motion) in `js/kit.js`, and the 3D colours in the `C` table in `js/scene.js`.
 
 ## Idea
 

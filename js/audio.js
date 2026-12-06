@@ -1,0 +1,30 @@
+/* Back Lane Roller · audio.js
+   Sound, all synthesized with Web Audio: moo, push tocks, crash thud; the sound button and M key.
+   Uses: $ (kit.js); streak (game.js) when a sound plays. */
+/* ---------- sound: all synthesized with Web Audio, nothing to download ---------- */
+let snd=true;try{snd=localStorage.getItem('blr-sound')!=='off'}catch(e){}
+let ac=null,master=null,armed=false;
+function audio(){if(!snd||!armed)return null;
+if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination);}
+if(ac.state==='suspended')ac.resume().catch(()=>{});return ac;}
+const arm=()=>{armed=true;audio();};
+function moo(pan,vol){const a=audio();if(!a)return;const t=a.currentTime+.02,d=1.15;
+const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45*vol,t+.14);g.gain.setValueAtTime(.45*vol,t+d-.35);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+const f=a.createBiquadFilter();f.type='lowpass';f.Q.value=5;f.frequency.setValueAtTime(300,t);f.frequency.linearRampToValueAtTime(950,t+.35);f.frequency.linearRampToValueAtTime(480,t+d);
+const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=5.5;lg.gain.value=3;lfo.connect(lg);lfo.start(t);lfo.stop(t+d+.05);
+for(const det of[0,8]){const o=a.createOscillator();o.type='sawtooth';o.detune.value=det;o.frequency.setValueAtTime(100,t);o.frequency.linearRampToValueAtTime(136,t+.28);o.frequency.linearRampToValueAtTime(90,t+d);lg.connect(o.frequency);o.connect(f);o.start(t);o.stop(t+d+.05);}
+f.connect(g);if(a.createStereoPanner){const pn=a.createStereoPanner();pn.pan.value=pan;g.connect(pn);pn.connect(master);}else g.connect(master);}
+function tock(kind){const a=audio();if(!a)return;const t=a.currentTime;
+const fr={perfect:880,good:620,early:170,plain:460,auto:380}[kind]||460;
+const o=a.createOscillator(),g=a.createGain();o.type=kind==='early'?'square':'triangle';o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(fr*.6,t+.09);
+g.gain.setValueAtTime(kind==='early'?.12:kind==='auto'?.14:.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g);g.connect(master);o.start(t);o.stop(t+.14);
+if(kind==='perfect'){const o2=a.createOscillator(),g2=a.createGain();o2.type='sine';o2.frequency.value=1320+Math.min(streak,8)*70;g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(.12,t+.03);g2.gain.exponentialRampToValueAtTime(.0001,t+.28);o2.connect(g2);g2.connect(master);o2.start(t);o2.stop(t+.3);}}
+function thud(){const a=audio();if(!a)return;const t=a.currentTime,n=Math.floor(a.sampleRate*.45),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);
+for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n)**2;
+const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=260;g.gain.value=.9;src.connect(f);f.connect(g);g.connect(master);src.start(t);}
+function setSnd(on,user=true){snd=on;try{localStorage.setItem('blr-sound',on?'on':'off')}catch(e){}$('snd').setAttribute('aria-pressed',String(on));$('snd').setAttribute('aria-label',on?'Sound on':'Sound off');if(on&&user)arm();else if(!on&&ac)ac.suspend().catch(()=>{});}
+$('snd').addEventListener('click',e=>{e.stopPropagation();setSnd(!snd);});
+$('snd').addEventListener('pointerdown',e=>e.stopPropagation());
+setSnd(snd,false);
+addEventListener('pointerdown',arm,{capture:true});addEventListener('keydown',arm,{capture:true});
+
