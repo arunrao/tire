@@ -80,7 +80,7 @@ Both load from Google Fonts with system fallbacks (`Arial Rounded MT Bold`, `sys
 - **Push ready ring:** during the Perfect window the Push key lightens and gains a 4 px Hay ring, matching the glowing stick tip.
 - **Speed gauge labels:** "Speed" normally, "Uphill" or "Downhill" on slopes, "Push!" (Ember, bobbing) when too slow. Above top speed on a descent the fill turns Hay.
 - **Sound button:** a 40 px round chip button (34 px on phones) at the HUD's right end, with a speaker icon showing waves when on and a cross when off. It uses `aria-pressed` and toggles with `M`.
-- **Moo bubble:** a card-colour speech bubble with a Rubber outline and tail, pinned above a cow as it starts to cross.
+- **Moo bubble:** a card-colour speech bubble with a Rubber outline and tail, pinned above a cow as it starts to cross. The same bubble says **Bhow!** over a street dog as it barks.
 - **World buttons:** two pill buttons sharing one row at the top of the start and end cards, "Country lane" and "Mumbai gully", as a radio group. The chosen one fills **Rubber** with card-colour text and presses down, so it reads as a different control from the Hay tire cards below it.
 - **Voice bubble:** a card-colour speech bubble at the bottom right of the game, its pointed corner toward the right edge, as if someone off-screen is talking. The line is in Lilita One 20 px (17 px on phones), with the English in Nunito 700 13 px underneath. It pops up over 260 ms and stays 2.6 s. While a card is open on screens narrower than 1060 px it moves to the top, over the HUD, so it never hides the card.
 - **Tire card:** a rounded panel (10 px radius, 2 px Rubber outline, 3 px press shadow) with the tire's side-view icon, its name in Nunito 800, and four ratings shown as five small square pips. On phones the ratings are hidden and the icon shrinks. In the game it's a radio button in a three-across picker: the chosen card turns **Hay** and presses down; focus shows a Sky ring. Under the picker, one line describes the chosen tire, hidden on short screens. In the Lane kit the same card is static, with the description inside.
@@ -122,6 +122,7 @@ The icons are drawn in Rubber and two metal greys only, so they read on both the
 | Small pothole | A ragged black hole in a pale rim of broken tarmac, sometimes with muddy water | Jolts and slows you |
 | Big pothole | Twice the size, always wet, ringed with rubble, with a stick and a red rag stuck in it | Ends the run. The rag is the street's own warning, tall enough to see from 30 m |
 | Speed breaker | A low hump across the whole street in Hay and Rubber bands | Bounces and slows you |
+| Street dog | A slim, low-poly Indian street dog with pointed ears and a curled tail: tan, brown, white or black | Chases and nips; slows you, never ends the run |
 | Chawls | Three- and four-storey pastel buildings, with shop boards or shutters on the ground floor and laundry, grilles and AC boxes above; awnings, tanks and dishes vary | Scenery |
 | Wires and kites | Thin Rubber wires sagging across the street, with the odd kite stuck in them | Scenery |
 
@@ -162,6 +163,7 @@ Sound follows the same toy idea as the visuals: simple, warm, wooden.
 | Tire pick | The chosen card turns Hay and presses down over 120 ms; the 3D tire behind the card switches at once |
 | Timing | Rating pop-up: 0.7 s pop, rise and fade |
 | Stick swing | Pulls back for 0.18 s, returns to the tire at 0.5 s; the tip glows during the Perfect window |
+| Dogs | Asleep, legs folded and tail lazily wagging; when chasing, legs gallop with speed, the body bobs, the tail wags fast and the head jerks on each bark |
 | Cows | Legs swing with walking speed, the head dips to graze, the tail sways, the body turns to cross |
 | World | Tire spin, lean, wobble and dust follow the real speed |
 | Reduced motion | Interface animations (card rise, gauge bob, pop-up movement, voice bubble rise) turn off under `prefers-reduced-motion` |

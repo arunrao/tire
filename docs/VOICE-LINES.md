@@ -89,6 +89,14 @@ The neighbours in Back Lane Roller shout these lines. The game shows each one as
 | `bump-2.mp3` | Breaker dekh ke, bhai! | ब्रेकर देख के, भाई! | Watch the breaker, bro! |
 | `bump-3.mp3` | Arre arre, dheere! | अरे अरे, धीरे! | Whoa, whoa, slow down! |
 
+## A street dog starts to chase (half the time)
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `dog-1.mp3` | Kutta peeche pada hai, bhaag! | कुत्ता पीछे पड़ा है, भाग! | The dog’s after you, run! |
+| `dog-2.mp3` | Bhaag, Moti aa raha hai! | भाग, मोती आ रहा है! | Run, Moti’s coming! |
+| `dog-3.mp3` | Tommy, chhod de usko! | टॉमी, छोड़ दे उसको! | Tommy, leave him alone! |
+
 ## A cow starts to cross (half the time)
 
 | File | Say | Devanagari | Meaning |

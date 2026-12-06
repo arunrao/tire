@@ -15,6 +15,7 @@ const LINES={
  ditch:[['Khadde mein gaya!','खड्डे में गया!','Into the ditch!'],['Theek se chala na, gadhe!','ठीक से चला ना, गधे!','Roll it properly, you donkey!'],['Waat lag gayi!','वाट लग गई!','Well, that’s wrecked!']],
  pothole:[['Gaddhe mein gaya!','गड्ढे में गया!','Into the pothole!'],['Gaddha nahi dikha kya, re?','गड्ढा नहीं दिखा क्या, रे?','Didn\u2019t you see the pothole?'],['Sarkari gaddha, bhidu!','सरकारी गड्ढा, भिडू!','A government pothole, pal!'],['Pura tire andar!','पूरा टायर अंदर!','The whole tire went in!']],
  bump:[['Uchhal gaya, re!','उछल गया, रे!','Up it flew!'],['Breaker dekh ke, bhai!','ब्रेकर देख के, भाई!','Watch the breaker, bro!'],['Arre arre, dheere!','अरे अरे, धीरे!','Whoa, whoa, slow down!']],
+ dog:[['Kutta peeche pada hai, bhaag!','कुत्ता पीछे पड़ा है, भाग!','The dog\u2019s after you, run!'],['Bhaag, Moti aa raha hai!','भाग, मोती आ रहा है!','Run, Moti\u2019s coming!'],['Tommy, chhod de usko!','टॉमी, छोड़ दे उसको!','Tommy, leave him alone!']],
  cow:[['Arre, gaay! Side se le!','अरे, गाय! साइड से ले!','Oi, a cow! Go round it!'],['Gaay ko thokega kya?','गाय को ठोकेगा क्या?','Gonna hit the cow, are you?']],
  best:[['Apun ka naya record!','अपुन का नया रिकॉर्ड!','A new record for us!'],['Tu toh hero nikla, re!','तू तो हीरो निकला, रे!','You turned out a hero!'],['Ek number! Naya record!','एक नंबर! नया रिकॉर्ड!','Top class! New record!']]};
 /* Recorded clips. The browser's own text-to-speech sounded robotic and silly, so it isn't used.

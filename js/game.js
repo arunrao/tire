@@ -1,7 +1,7 @@
 /* Back Lane Roller · game.js
    Dust puffs, game state, timed pushes and scoring, input, the main loop (physics, collisions,
    camera, stick pose, Moo bubble, HUD), the world and tire pickers, best scores per world and tire,
-   voice-line moments, and start-up.
+   voice-line moments, the Bhow! bubble, and start-up.
    Uses: every file before it. The chosen tire (tire, from tire.js) scales the physics. */
 /* ---------- dust puffs ---------- */
 const puffG=new T.IcosahedronGeometry(.16,0),puffs=[];
@@ -18,7 +18,7 @@ let best=0;
 let jolt=0,score=0,mult=1,since=9,streak=0,perfects=0,topStreak=0;
 let hop=0,hopV=0,sink=0,slowSay=0,st='title',s=0,x=0,v=6,steer=0,lean=0,yaw=0,base=0,lowT=0,wob=0,pushA=0,pushCd=0,next=45,crashT=0,why='',dir=1,puffT=0,shake=0;
 const keys={l:false,r:false,p:false};
-function reset(){score=0;mult=1;since=9;streak=0;perfects=0;topStreak=0;herd.forEach(c=>scene.remove(c.g));herd=[];signs.forEach(g=>scene.remove(g));signs=[];$('moo').hidden=true;s=0;x=cx(0);v=st==='play'?7.5:6;steer=0;lean=0;yaw=0;base=0;lowT=0;crashT=0;next=st==='play'?40:30;pushA=0;hop=hopV=sink=0;
+function reset(){score=0;mult=1;since=9;streak=0;perfects=0;topStreak=0;herd.forEach(c=>scene.remove(c.g));herd=[];signs.forEach(g=>scene.remove(g));signs=[];clearDogs();$('moo').hidden=true;$('bhow').hidden=true;s=0;x=cx(0);v=st==='play'?7.5:6;steer=0;lean=0;yaw=0;base=0;lowT=0;crashT=0;next=st==='play'?40:30;pushA=0;hop=hopV=sink=0;
 obs.forEach(o=>scene.remove(o.m));obs=[];
 chunks.forEach((c,i)=>fill(c,(i-1)*LEN));trees.forEach((t,i)=>placeTree(t,-10+i*5.4+hash(i)*3));posts.forEach((p,i)=>placePost(p,-10+i*PS));gullyReset();}
 function vmax(){return Math.min(23,14+s/120)}
@@ -116,7 +116,7 @@ if(st==='play'){
   lean+=(dir*1.42-lean)*Math.min(1,dt*(crashT<.25?2:5));
   if(crashT>1.1&&$('ov').hidden)endCard();
 }
-pushA=Math.max(0,pushA-dt*3.2);since+=dt;updateCows(dt);
+pushA=Math.max(0,pushA-dt*3.2);since+=dt;updateCows(dt);updateDogs(dt);
 /* tire pose */
 /* hop: the tire's bounce off breakers, pebbles and potholes; it lands, bounces once more if it fell fast, then settles */
 if(hop||hopV){hopV-=16*dt;hop+=hopV*dt;if(hop<=0&&hopV<0){hop=0;hopV=hopV<-1.4?-hopV*.3:0;}}
@@ -148,6 +148,9 @@ const ready=st==='play'&&since>=tire.pw[0]&&since<=tire.pw[1];tipM.color.setHex(
 let mc=null;for(const o of herd){const d=o.s-s;if(o.mode==='walk'&&d>4&&d<70&&Math.abs(o.x-o.c)>o.h-.5){mc=o;break;}}
 const mb=$('moo');if(mc){mooV.set(mc.x+(mc.dir>0?.9:-.9),2+elev(mc.s),-mc.s).project(cam);
  if(mooV.z<1){mb.hidden=false;if(!mc.mooed){mc.mooed=true;moo(Math.max(-1,Math.min(1,mooV.x)),Math.max(.35,1-(mc.s-s)/80));if(st==='play'&&Math.random()<.5)say('cow',false,false,700);}mb.style.left=((mooV.x+1)/2*stage.clientWidth)+'px';mb.style.top=((1-mooV.y)/2*stage.clientHeight)+'px';}else mb.hidden=true;}else mb.hidden=true;
+/* Bhow! bubble over the dog that barked last */
+let bd=null;for(const d of dogs)if(d.barkT>0&&(!bd||d.barkT>bd.barkT))bd=d;
+const bb=$('bhow');if(bd){bhowV.set(bd.x,1.25+bd.y,-bd.s).project(cam);if(bhowV.z<1&&Math.abs(bhowV.x)<1.1){bb.hidden=false;bb.style.left=((bhowV.x+1)/2*stage.clientWidth)+'px';bb.style.top=((1-bhowV.y)/2*stage.clientHeight)+'px';}else bb.hidden=true;}else bb.hidden=true;
 /* HUD */
 const dTxt=fmt(score)+'|'+mult;if(dTxt!==distTxt){distTxt=dTxt;$('score').textContent=fmt(score);const me=$('mult');me.textContent='×'+mult;me.className='mult m'+mult;}
 const bTxt=fmt(best);if(bTxt!==bestTxt){bestTxt=bTxt;$('best').textContent=bTxt;}
