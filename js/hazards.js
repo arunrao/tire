@@ -2,7 +2,9 @@
    Obstacles and spawn(): rock, bale, crate, log and puddle in the country; crate, puddle, water drum,
    gas cylinder, handcart and big pothole in the gully, plus the road surface there: pebbles, small potholes
    and speed breakers, which jolt or slow the tire (soft pieces; game.js rough() handles them). Cows, crossing signs and updateCows() (country only).
-   Uses: scene.js, world.js (WID says which world). */
+   spawn() hands a city's slots to its own spawn function (WORLDS[WID].spawn: spawnMumbai here, Manila's in manila.js).
+   An obstacle normally takes its size (hx, hz) from OB; a model can set userData.hx for its own width.
+   Uses: scene.js, world.js, gully.js (WORLDS). */
 /* ---------- obstacles ---------- */
 const OB={rock:{g:new T.DodecahedronGeometry(.72,0),m:ph(C.stone),hx:.62,hz:.62,y:.38,crash:'Clipped a rock'},
 bale:{g:new T.CylinderGeometry(.72,.72,1.5,16).rotateZ(Math.PI/2),m:ph(C.hay),hx:.75,hz:.72,y:.72,crash:'Bounced off a hay bale'},
@@ -49,22 +51,25 @@ function addOb(type,x,s){const d=OB[type],m=d.make?d.make(s):new T.Mesh(d.g,d.m)
 if(type==='rock'){m.rotation.set(hash(s)*3,hash(s*2)*3,0);m.scale.set(1,.7,1);}
 if(type==='crate'||type==='cart')m.rotation.y=(hash(s)-.5)*(type==='cart'?.2:.5);
 if(type==='breaker'||d.soft==='pothole'||type==='bigpothole'||type==='pebbles')m.rotation.y=Math.atan2(-(cx(s+.5)-cx(s-.5)),1)+(type==='breaker'?0:hash(s)*6);
-m.castShadow=type!=='puddle'&&!d.soft&&type!=='bigpothole';m.receiveShadow=true;m.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});scene.add(m);obs.push({type,x,s,m,d,hit:false});}
-function spawn(at){const h=hw(at),c=cx(at),r=Math.random();
-if(WID==='gully'){
- if(at>240&&r<.2&&h>2.3){addOb('drum',c-h+.6,at);addOb('crate',c+h-.7,at);return;}
- if(at>120&&Math.random()<.14)spawnDogs(at+3); /* dogs lie on the footpath, so they come on top of whatever is on the road */
- if(at>100&&Math.random()<.09)spawnOncoming(at+8);
- if(at>80&&r>.88){addOb('breaker',c,at);return;}
- if(Math.random()<.4)addOb('pebbles',c+(Math.random()*2-1)*Math.max(0,h-.9),at+6);
- const ty=at<160?['crate','puddle','drum','gas','pothole','pothole']:['crate','puddle','drum','gas','cart','drum','pothole','pothole',...(at>200?['bigpothole','bigpothole']:[])];const t=ty[Math.random()*ty.length|0];
- if(t==='cart'){const sd=Math.random()<.5?-1:1;addOb('cart',c+sd*(h-1.2),at);return;}
- const room=Math.max(0,h-OB[t].hx-.25);addOb(t,c+(Math.random()*2-1)*room,at);return;}
+m.castShadow=type!=='puddle'&&!d.soft&&type!=='bigpothole';m.receiveShadow=true;m.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});scene.add(m);obs.push({type,x,s,m,d,hx:m.userData.hx??d.hx,hit:false});}
+function spawn(at){const L=WORLDS[WID];if(L.spawn){L.spawn(at);return;}
+const h=hw(at),c=cx(at),r=Math.random();
 if(at>110&&Math.random()<.16){spawnCows(at);return;}
 if(at>240&&r<.2&&h>2.55){addOb('bale',c-h+.85,at);addOb('rock',c+h-.75,at);return;}
 const ty=at<160?['rock','bale','crate','puddle']:['rock','bale','crate','puddle','log','rock'];const t=ty[Math.random()*ty.length|0];
 if(t==='log'){const sd=Math.random()<.5?-1:1;addOb('log',c+sd*(h-1.45),at);return;}
 const room=Math.max(0,h-OB[t].hx-.25);addOb(t,c+(Math.random()*2-1)*room,at);}
+/* the Mumbai gully: drums, cylinders, fruit carts and potholes, plus dogs and oncoming autos on top */
+function spawnMumbai(at){const h=hw(at),c=cx(at),r=Math.random();
+ if(at>240&&r<.2&&h>2.3){addOb('drum',c-h+.6,at);addOb('crate',c+h-.7,at);return;}
+ if(at>120&&Math.random()<.14)spawnDogs(at+3); /* dogs lie on the footpath, so they come on top of whatever is on the road */
+ if(at>100&&Math.random()<.09)spawnOncoming(at+8,'auto');
+ if(at>80&&r>.88){addOb('breaker',c,at);return;}
+ if(Math.random()<.4)addOb('pebbles',c+(Math.random()*2-1)*Math.max(0,h-.9),at+6);
+ const ty=at<160?['crate','puddle','drum','gas','pothole','pothole']:['crate','puddle','drum','gas','cart','drum','pothole','pothole',...(at>200?['bigpothole','bigpothole']:[])];const t=ty[Math.random()*ty.length|0];
+ if(t==='cart'){const sd=Math.random()<.5?-1:1;addOb('cart',c+sd*(h-1.2),at);return;}
+ const room=Math.max(0,h-OB[t].hx-.25);addOb(t,c+(Math.random()*2-1)*room,at);}
+WORLDS.gully.spawn=spawnMumbai;
 
 /* ---------- cows and crossing signs ---------- */
 const cowW=ph(0xfffaf0),cowB=ph(0x2b2826),cowP=ph(0xe8a0a0),hornM=ph(0xf3e3c0);

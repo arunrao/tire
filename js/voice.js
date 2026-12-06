@@ -1,9 +1,10 @@
 /* Back Lane Roller · voice.js
-   Cheeky Bambaiya (Mumbai street Hindi) commentary. Every line shows in a speech bubble (#say) with an
+   Cheeky street commentary: Bambaiya (Mumbai street Hindi) in the country and in Mumbai, Taglish (Manila's mix of
+   Tagalog and English) in Manila. Every line shows in a speech bubble (#say) with an
    English gloss, sound on or off. A line with a recorded clip listed in CLIPS is also played when sound is on.
    say(kind) picks a line for a moment in the game; lines don't repeat back to back.
-   Uses: $ (kit.js), audio(), ac and master (audio.js). */
-/* each line: [romanised, Devanagari, English] */
+   Uses: $ (kit.js), WID (world.js), audio(), ac and master (audio.js). */
+/* each line: [as shown, as spoken (Devanagari for Hindi), English] */
 const LINES={
  start:[['Chal, shuru kar!','चल, शुरू कर!','Go on, get started!'],['Chalo bantai, dhakka maar!','चलो बंटाई, धक्का मार!','Come on mate, give it a push!'],['Chal bhidu, dikha de!','चल भिडू, दिखा दे!','Go on pal, show them!']],
  perfect:[['Ekdum jhakaas!','एकदम झकास!','Absolutely fantastic!'],['Ek number, bhidu!','एक नंबर, भिडू!','Top class, pal!'],['Kya baat hai, boss!','क्या बात है, बॉस!','Nice one, boss!'],['Bindaas chala raha hai!','बिंदास चला रहा है!','Rolling it like a boss!'],['Solid, re!','सॉलिड, रे!','Solid!']],
@@ -21,18 +22,40 @@ const LINES={
  autohit:[['Auto se bhid gaya!','ऑटो से भिड़ गया!','Crashed into an auto!'],['Baith ja, meter chalu hai!','बैठ जा, मीटर चालू है!','Hop in, the meter\u2019s running!'],['Dikhta nahi kya? Auto hai, auto!','दिखता नहीं क्या? ऑटो है, ऑटो!','Can\u2019t you see? It\u2019s an auto!']],
  cow:[['Arre, gaay! Side se le!','अरे, गाय! साइड से ले!','Oi, a cow! Go round it!'],['Gaay ko thokega kya?','गाय को ठोकेगा क्या?','Gonna hit the cow, are you?']],
  best:[['Apun ka naya record!','अपुन का नया रिकॉर्ड!','A new record for us!'],['Tu toh hero nikla, re!','तू तो हीरो निकला, रे!','You turned out a hero!'],['Ek number! Naya record!','एक नंबर! नया रिकॉर्ड!','Top class! New record!']]};
-/* Recorded clips, one per line: audio/voice/<id>.mp3, where id is the moment and the line's number from 1
-   (start-2 is "Chalo bantai, dhakka maar!"; docs/VOICE-LINES.md lists them all). They were generated once with
-   ElevenLabs (auto drivers in one voice, everyone else in another) and ship with the game; nothing is generated
-   or fetched from a voice service while playing. The browser's own text-to-speech sounded robotic, so it isn't used.
-   All clips load and decode in the background on the first tap that turns sound on, then play through the
-   game's Web Audio mix with no delay. A line whose clip hasn't loaded (or failed) shows as a bubble only.
-   To leave a line unvoiced, take its id out of CLIPS. */
-const CLIPS=new Set(Object.entries(LINES).flatMap(([k,L])=>L.map((_,i)=>k+'-'+(i+1))));
-const VBUF={};let vLoading=false,vSrcs=[],vEnd=0;
-function loadVoices(){if(vLoading||!ac)return;vLoading=true;
- for(const id of CLIPS)fetch('audio/voice/'+id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))
-  .then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(d=>{VBUF[id]=d;}).catch(()=>{});}
+/* Manila: Taglish, as said on the street */
+const LINES_MNL={
+ start:[['Sige, tulak na!','Sige, tulak na!','Go on, push it!'],['Tara na, pare!','Tara na, pare!','Let\u2019s go, mate!'],['Kaya mo \u2019yan, bata!','Kaya mo yan, bata!','You can do it, kid!']],
+ perfect:[['Ang galing!','Ang galing!','Brilliant!'],['Lodi!','Lodi!','My idol!'],['Petmalu, pare!','Petmalu, pare!','Awesome, mate!'],['Ayos \u2019yan!','Ayos yan!','Nice one!'],['Solid, pare!','Solid, pare!','Solid, mate!']],
+ early:[['Dahan-dahan lang!','Dahan-dahan lang!','Easy, slowly now!'],['Teka lang, pare!','Teka lang, pare!','Hold on, mate!'],['Bakit ka nagmamadali?','Bakit ka nagmamadali?','What\u2019s the rush?']],
+ slow:[['Tulak pa, bilis!','Tulak pa, bilis!','Push more, quick!'],['Tulog ka ba?','Tulog ka ba?','Are you asleep?'],['O, ano na? Tulak!','O, ano na? Tulak!','Well? Push!']],
+ hit:[['Ay, nako!','Ay, nako!','Oh no!'],['Aray ko!','Aray ko!','Ouch!'],['Ano ba \u2019yan!','Ano ba yan!','Oh, come on!'],['Hindi mo ba nakita?','Hindi mo ba nakita?','Didn\u2019t you see it?']],
+ topple:[['Ay, natumba!','Ay, natumba!','Oh, it fell over!'],['Ayusin mo naman!','Ayusin mo naman!','Do it properly!'],['\u2019Yun na \u2019yon?','Yun na yon?','That\u2019s it?'],['Sayang!','Sayang!','What a waste!']],
+ gutter:[['Sa kanal! Maligo ka muna!','Sa kanal! Maligo ka muna!','Into the gutter! Go take a bath!'],['Kadiri! Sa kanal pa!','Kadiri! Sa kanal pa!','Gross! Into the gutter!'],['Ayusin mo naman!','Ayusin mo naman!','Do it properly!']],
+ pothole:[['Nahulog sa lubak!','Nahulog sa lubak!','Fell in the pothole!'],['Lubak na naman!','Lubak na naman!','Another pothole!'],['Hindi mo nakita \u2019yung butas?','Hindi mo nakita yung butas?','Didn\u2019t you see the hole?'],['Ang laki ng butas!','Ang laki ng butas!','What a huge hole!']],
+ bump:[['Lumipad, pare!','Lumipad, pare!','It flew, mate!'],['Dahan-dahan sa humps!','Dahan-dahan sa humps!','Slow down for the humps!'],['Uy, uy, uy!','Uy, uy, uy!','Whoa, whoa, whoa!']],
+ dog:[['Takbo! May aso!','Takbo! May aso!','Run! A dog!'],['Bantay, tama na!','Bantay, tama na!','Bantay, that\u2019s enough!'],['Hala, hinahabol ka!','Hala, hinahabol ka!','Uh-oh, it\u2019s chasing you!']],
+ auto:[['Hoy, tabi! Tabi!','Hoy, tabi! Tabi!','Oi, move! Move!'],['Pare, gilid ka lang!','Pare, gilid ka lang!','Mate, keep to the side!'],['Sa\u2019yo ba \u2019tong kalsada?','Sa iyo ba itong kalsada?','Is this your road?'],['Uwi na, bata!','Uwi na, bata!','Go home, kid!'],['Bulag ka ba, pare?','Bulag ka ba, pare?','Are you blind, mate?']],
+ autoback:[['Uy, may sasakyan sa likod!','Uy, may sasakyan sa likod!','Hey, there\u2019s a vehicle behind you!'],['Tabi, tabi! Dadaan!','Tabi, tabi! Dadaan!','Move aside! Coming through!']],
+ autohit:[['Ay, bumangga!','Ay, bumangga!','Oh, a crash!'],['Bayad po, isa!','Bayad po, isa!','One fare, please!'],['Para! Para!','Para! Para!','Stop! Stop!']],
+ manok:[['Uy, manok! Iwasan mo!','Uy, manok! Iwasan mo!','Hey, a chicken! Dodge it!'],['Ingat sa manok ni Mang Tonyo!','Ingat sa manok ni Mang Tonyo!','Careful with Mang Tonyo\u2019s rooster!']],
+ flood:[['Baha na naman!','Baha na naman!','Flooded again!'],['Lusong, pare!','Lusong, pare!','Wade on through, mate!']],
+ best:[['Bagong record! Lodi!','Bagong record! Lodi!','New record! Idol!'],['Ikaw na, pare!','Ikaw na, pare!','You\u2019re the man, mate!'],['Grabe, bagong record!','Grabe, bagong record!','Wow, a new record!']]};
+/* the line set for the current world, and the folder its clips are in */
+const voiceSet=()=>WID==='manila'?{L:LINES_MNL,dir:'manila/'}:{L:LINES,dir:''};
+/* Clips: one per line, audio/voice/<dir><id>.mp3, where id is the moment and the line's number from 1
+   (start-2 is "Chalo bantai, dhakka maar!", manila/start-2 is "Tara na, pare!"; docs/VOICE-LINES.md lists them all).
+   They were generated once with ElevenLabs (drivers in one voice, everyone else in another) and ship with the game;
+   nothing is generated or fetched from a voice service while playing. The browser's own text-to-speech sounded
+   robotic, so it isn't used. A world's clips load and decode in the background on the first tap that turns sound on
+   (or when you switch to that world), then play through the game's Web Audio mix with no delay. A line whose clip
+   hasn't loaded (or failed) shows as a bubble only. VOICED lists the line sets that have clips. */
+const VOICED=[[LINES,'']];
+const CLIPS=new Set(VOICED.flatMap(([L,dir])=>Object.entries(L).flatMap(([k,ls])=>ls.map((_,i)=>dir+k+'-'+(i+1)))));
+const VBUF={},vReq=new Set();let vSrcs=[],vEnd=0;
+function loadVoices(){if(!ac)return;const{dir}=voiceSet();
+ for(const id of CLIPS){if(vReq.has(id)||(dir?!id.startsWith(dir):id.includes('/')))continue;vReq.add(id);
+  fetch('audio/voice/'+id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))
+   .then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(d=>{VBUF[id]=d;}).catch(()=>{});}}
 const stopVoice=()=>{for(const v of vSrcs)try{v.stop()}catch(e){}vSrcs=[];vEnd=0;};
 /* a clip waits for the one playing to finish unless cut is set */
 function playClip(id,cut){const a=audio();if(!a||!CLIPS.has(id))return;loadVoices();const b=VBUF[id];if(!b)return;
@@ -40,12 +63,12 @@ function playClip(id,cut){const a=audio();if(!a||!CLIPS.has(id))return;loadVoice
  const src=a.createBufferSource(),g=a.createGain();src.buffer=b;g.gain.value=1.2;src.connect(g);g.connect(master);src.start(at);
  vSrcs.push(src);src.onended=()=>{vSrcs=vSrcs.filter(v=>v!==src);};vEnd=at+b.duration;}
 let sayT=0,sayHide=0;const lastLine={};
-/* kind: a key of LINES. Lines are at least 2.2 s apart unless force is set. cut stops a clip still playing;
+/* kind: a key of the current world's lines (LINES or LINES_MNL); a moment a world has no lines for stays quiet. Lines are at least 2.2 s apart unless force is set. cut stops a clip still playing;
    without it the new clip waits its turn. delay (ms) holds the line back. */
-function say(kind,force=false,cut=force,delay=0){const L=LINES[kind];if(!L)return false;const now=performance.now();
+function say(kind,force=false,cut=force,delay=0){const{L:set,dir}=voiceSet(),L=set[kind];if(!L)return false;const now=performance.now();
  if(!force&&now-sayT<2200)return false;sayT=now+delay;
- let i=Math.random()*L.length|0;if(L.length>1&&i===lastLine[kind])i=(i+1)%L.length;lastLine[kind]=i;const[ro,,en]=L[i];
+ const lk=dir+kind;let i=Math.random()*L.length|0;if(L.length>1&&i===lastLine[lk])i=(i+1)%L.length;lastLine[lk]=i;const[ro,,en]=L[i];
  const show=()=>{const b=$('say');b.querySelector('b').textContent=ro;b.querySelector('small').textContent=en;b.className='say';void b.offsetWidth;b.className='say go';b.hidden=false;
-  clearTimeout(sayHide);sayHide=setTimeout(()=>{b.hidden=true;},2600);playClip(kind+'-'+(i+1),cut);};
+  clearTimeout(sayHide);sayHide=setTimeout(()=>{b.hidden=true;},2600);playClip(lk+'-'+(i+1),cut);};
  delay?setTimeout(show,delay):show();return true;}
 const hush=()=>{stopVoice();clearTimeout(sayHide);$('say').hidden=true;};

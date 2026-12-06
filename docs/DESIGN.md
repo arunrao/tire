@@ -1,12 +1,14 @@
 # Lane kit: the Back Lane Roller design system
 
-One palette, two typefaces and a handful of toy-like components, shared by the 3D world and the page around it. The live version of this kit is the **Lane kit** section at the bottom of the game page. Its tokens are defined at the top of `css/style.css`, its content (swatches, pieces, tokens, motion) in `js/kit.js`, and the 3D colours in the `C` table in `js/scene.js`, the `GC` table in `js/world.js` and the facades in `js/gully.js`.
+One palette, two typefaces and a handful of toy-like components, shared by the 3D world and the page around it. The live version of this kit is the **Lane kit** section at the bottom of the game page. Its tokens are defined at the top of `css/style.css`, its content (swatches, pieces, tokens, motion) in `js/kit.js`, and the 3D colours in the `C` table in `js/scene.js`, the `GC` table in `js/world.js` (Mumbai) and `GC_MNL` in `js/manila.js`, and the facades in `js/gully.js` and `js/manila.js`.
 
 ## Idea
 
 An old childhood pastime, rolling a hoop down a lane with a stick, rebuilt as a toy diorama at golden hour. The interface should feel like a painted wooden toy box: warm ground, thick dark outlines, chunky parts that press down.
 
 The second world, the **Mumbai gully**, is the same toy idea moved to a city street at dusk: the diorama becomes a narrow lane between pastel chawls, busy with signs, laundry and wires, and the neighbours talk back. Its own colours sit alongside the main palette; the interface around it stays the same.
+
+The third world, the **Manila street**, moves the same diorama to a Manila neighbourhood on a bright afternoon after rain: painted concrete and corrugated sheet, sari-sari stores, fiesta bunting overhead and a jeepney's chrome. It shares the city street engine with Mumbai, so the two cities differ in what's painted and parked, not in how the street plays. Each new city should work the same way: its own colours, shop fronts, vehicles and street language on a shared street.
 
 ## Colour
 
@@ -31,6 +33,15 @@ The second world, the **Mumbai gully**, is the same toy idea moved to a city str
 | Tarpaulin | `#2f6fd0` | Shop awnings and water drums |
 
 Kerb stones alternate Hay and Rubber, the gas cylinder is red, and the dusk light is orange (sun `#ffb070`, fog `#e9b48a`) under a blue-to-peach sky.
+
+**Manila colours**
+
+| Token | Hex | Role |
+|---|---|---|
+| Concrete | `#75726d` | The Manila road; footpaths a lighter `#9c968b` |
+| Sari-sari | `#f2e3a4` | One of twelve painted walls (with mint, stone, peach, sky, lilac, white, sage, sand, pale blue, coral and cream) |
+
+Manila's gutters use the same danger green family (`#3d4a42`). Kerbs alternate white and Rubber. Corrugated sheet is a grey stripe with rust patches, awnings are tin grey, rust, Tarpaulin blue or green, and the bunting is red, Hay, blue, green, cream and pink. The light is bright and cool (sun `#fff0c8`, fog `#e2e2d4`) under a clear blue sky fading to cream.
 
 The 3D scene uses slightly deeper, lit versions of these colours (for example lane dust `#d9a96c`, ditch mud `#4a2f1b`) so they read correctly under the warm sun and fog.
 
@@ -84,8 +95,8 @@ Both load from Google Fonts with system fallbacks (`Arial Rounded MT Bold`, `sys
 - **Push ready ring:** during the Perfect window the Push key lightens and gains a 4 px Hay ring, matching the glowing stick tip.
 - **Speed gauge labels:** "Speed" normally, "Uphill" or "Downhill" on slopes, "Push!" (Ember, bobbing) when too slow. Above top speed on a descent the fill turns Hay.
 - **Sound button:** a 40 px round chip button (34 px on phones) at the HUD's right end, with a speaker icon showing waves when on and a cross when off. It uses `aria-pressed` and toggles with `M`.
-- **Moo bubble:** a card-colour speech bubble with a Rubber outline and tail, pinned above a cow as it starts to cross. The same bubble says **Bhow!** over a street dog as it barks, and **Pom pom!** over a honking auto; while an auto is still behind the camera, its Pom pom! sits at the bottom edge on the side it will pass.
-- **World buttons:** two pill buttons sharing one row at the top of the start and end cards, "Country lane" and "Mumbai gully", as a radio group. The chosen one fills **Rubber** with card-colour text and presses down, so it reads as a different control from the Hay tire cards below it.
+- **Moo bubble:** a card-colour speech bubble with a Rubber outline and tail, pinned above a cow as it starts to cross. The same bubble says **Bhow!** over a street dog as it barks, and the horn over a honking vehicle: **Pom pom!** (auto), **Beep beep!** (jeepney) or **Meep meep!** (tricycle). While a vehicle is still behind the camera, its horn bubble sits at the bottom edge on the side it will pass.
+- **World buttons:** pill buttons sharing one row at the top of the start and end cards, "Country", "Mumbai" and "Manila", as a radio group. Labels are one short word so the row fits a small phone; the card title gives the full name ("Roll it down the kalye"). The chosen one fills **Rubber** with card-colour text and presses down, so it reads as a different control from the Hay tire cards below it.
 - **Voice bubble:** a card-colour speech bubble at the bottom right of the game, its pointed corner toward the right edge, as if someone off-screen is talking. The line is in Lilita One 20 px (17 px on phones), with the English in Nunito 700 13 px underneath. It pops up over 260 ms and stays 2.6 s. While a card is open on screens narrower than 1060 px it moves to the top, over the HUD, so it never hides the card.
 - **Tire card:** a rounded panel (10 px radius, 2 px Rubber outline, 3 px press shadow) with the tire's side-view icon, its name in Nunito 800, and four ratings shown as five small square pips. On phones the ratings are hidden and the icon shrinks. In the game it's a radio button in a three-across picker: the chosen card turns **Hay** and presses down; focus shows a Sky ring. Under the picker, one line describes the chosen tire, hidden on short screens. In the Lane kit the same card is static, with the description inside.
 - **Result card:** card-colour fill, 3 px outline, 6 px press shadow, rises in over 240 ms.
@@ -131,6 +142,19 @@ The icons are drawn in Rubber and two metal greys only, so they read on both the
 | Chawls | Three- and four-storey pastel buildings, with shop boards or shutters on the ground floor and laundry, grilles and AC boxes above; awnings, tanks and dishes vary | Scenery |
 | Wires and kites | Thin Rubber wires sagging across the street, with the odd kite stuck in them | Scenery |
 
+**In Manila** (drums, gas tanks, potholes, humps, pebbles, puddles, dogs and gutters as in Mumbai)
+
+| Piece | Look | Effect |
+|---|---|---|
+| Crates | Two or three red plastic bottle crates stacked, with brown bottle tops | Ends the run |
+| Fishball cart | A steel cart on bicycle wheels with a wok of orange fishballs and sauce jars, under a red, Hay, blue and cream striped umbrella; it stands at one side | Ends the run |
+| Flood | Sky-grey rainwater ringed with wet tarmac, across most of the street, leaving a dry strip by one kerb | Slows you, with a splash |
+| Jeepney | A long jeepney in one of three liveries (red, blue or yellow, with a painted name like *KING OF THE ROAD*), passengers in the windows, a chrome hood with two horses, antennas with pennants, a route sign and a driver in a white sando | Keeps to the right half; head-on ends the run |
+| Tricycle | A motorbike with a roofed sidecar in blue, red, green or yellow with a cream band | Comes at you or overtakes; head-on ends the run, a passing one knocks you |
+| Rooster | A small red-brown rooster with a dark green tail and red comb, pecking on the footpath | Dashes across; a hit slows you, never ends the run |
+| Houses | Two- and three-storey painted concrete, some with a corrugated-sheet top floor; sari-sari windows behind wire mesh with LOAD NA DITO cards, a vulcanizing shop with stacked tires, a bakery case, hand-painted BAWAL warnings | Scenery |
+| Wires, bunting, hoops | Two strands of wire per span, fiesta bunting on half of them, and basketball hoops on the footpath with their boards facing the street | Scenery |
+
 ## Sound
 
 Sound follows the same toy idea as the visuals: simple, warm, wooden.
@@ -138,14 +162,17 @@ Sound follows the same toy idea as the visuals: simple, warm, wooden.
 - **Moo:** a low, rising-then-falling sawtooth voice (about 100 → 136 → 90 Hz) through a filter that opens and closes like a mouth, with gentle vibrato. It always arrives together with the "Moo!" bubble, so you can see and hear the same warning.
 - **Push tock:** a short wooden knock. A Perfect adds a small chime whose pitch rises with the streak, so a good rhythm sounds like it's climbing. Too early is a dull clunk.
 - **Crash thud:** a soft low thump, not harsh.
+- **Traffic:** each vehicle has its own horn and engine. An auto's bulb horn is nasal and squeezed; a jeepney's is a two-note blare, lower and longer; a tricycle's is a thin, quick meep. The engine of the nearest vehicle swells as it comes close: an auto's put-put, a jeepney's low diesel, a tricycle's higher buzz.
+- **Animals:** a dog's two rough barks (a single yelp for a nip), a rooster's three startled squawks, a cow's moo.
 - Everything is synthesized, quiet by default (master gain 0.7), and silent until the first interaction.
 
-**Voice.** The neighbours' lines are the game's sense of humour: short, cheeky Bambaiya, teasing but never cruel ("gadhe", donkey, is as rude as it gets). The rules:
+**Voice.** The neighbours' lines are the game's sense of humour: short and cheeky in the local street language, teasing but never cruel. In Mumbai that's Bambaiya ("gadhe", donkey, is as rude as it gets); in Manila, Taglish ("Bulag ka ba, pare?", are you blind, mate?, is as rude as it gets). Each city's jokes come from its own street life: the auto meter in Mumbai, the jeepney fare ("Bayad po, isa!") in Manila. Never mock a place or its people, and no jokes about poverty or crime. The rules:
 
 - Each moment has 2 to 5 lines, and the same line never plays twice in a row.
 - At most one line every 2.2 s, and only at moments that matter: the start, Perfect streaks, mistakes, crashes and a new best.
-- Every line is readable: the bubble always shows it with an English gloss, so the joke lands without sound and for non-Hindi speakers.
-- Spoken lines are **pre-made clips** that ship with the game (see [`VOICE-LINES.md`](VOICE-LINES.md)): two natural Hindi voices made with ElevenLabs, a young cheeky neighbour for the commentary and an older auto driver for the drivers' yells. Loud and quick, grinning rather than angry. The browser's live text-to-speech was tried and dropped: it sounded robotic and comical and couldn't do the attitude. Better a silent bubble than a robot.
+- Every line is readable: the bubble always shows it with an English gloss, so the joke lands without sound and for anyone who doesn't speak the language.
+- Lines in a language the team doesn't speak should be checked by a native speaker before they're voiced.
+- Spoken lines are **pre-made clips** that ship with the game (see [`VOICE-LINES.md`](VOICE-LINES.md)): two natural voices per city made with ElevenLabs, a young cheeky neighbour for the commentary and an older driver for the drivers' yells. Loud and quick, grinning rather than angry. The browser's live text-to-speech was tried and dropped: it sounded robotic and comical and couldn't do the attitude. Better a silent bubble than a robot.
 
 ## 3D style
 
@@ -154,7 +181,8 @@ Sound follows the same toy idea as the visuals: simple, warm, wooden.
 - Rolling hills lift the lane and its neighbouring fields together; the far fields flatten out into the horizon.
 - Fog in Haze colour fades the distance; hills and the sun disc are a backdrop that moves with the camera.
 - Small dust puffs trail behind the tire at speed and burst on pushes and crashes.
-- **Gully:** building fronts are painted onto canvases rather than modelled, so they carry lots of detail at little cost; a second "glow" canvas lights the windows and shop boards at dusk. Awnings, kerbs, tanks and wires are simple 3D shapes in front of them. The fog is closer and orange, and the skyline is a flat, hazy backdrop.
+- **Cities:** building fronts are painted onto canvases rather than modelled, so they carry lots of detail at little cost; a second "glow" canvas lights the windows and shop boards at dusk. Awnings, kerbs, tanks and wires are simple 3D shapes in front of them. The fog is closer (orange in Mumbai), and the skyline is a flat, hazy backdrop.
+- **Manila** uses the same tricks with brighter, cooler light and a closer fog than the country; the jeepney's painted sides and route sign are canvases too, and bunting is one mesh per wire with a colour per flag.
 
 ## Motion
 
@@ -178,7 +206,7 @@ Sound follows the same toy idea as the visuals: simple, warm, wooden.
 
 - Don't use Mud or Gutter for anything that isn't dangerous.
 - Don't put a run-ending piece on the road without something tall or bright that marks it from a distance; flat pieces are hard to see from the low camera.
-- Don't use real shop names, brands or logos on the gully boards; keep them made up and generic.
+- Don't use real shop names, brands or logos on the city boards or vehicles; keep them made up and generic. Real place names (a jeepney's route sign) are fine.
 - Don't let a voice line play without its text and translation, or cover the card with it.
 - Don't use soft, blurred shadows; the toy look depends on hard edges.
 - Don't put text straight on the 3D view without a chip or card behind it.

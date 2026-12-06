@@ -1,5 +1,5 @@
 /* Back Lane Roller · audio.js
-   Sound, all synthesized with Web Audio: moo, push tocks, crash thud, rough-road bumps, dog barks, auto horns and engines; the sound button and M key.
+   Sound, all synthesized with Web Audio: moo, push tocks, crash thud, rough-road bumps and the flood splash, dog barks, rooster squawks, vehicle horns and engines; the sound button and M key.
    Uses: $ (kit.js); streak (game.js) when a sound plays. */
 /* ---------- sound: all synthesized with Web Audio, nothing to download ---------- */
 let snd=true;try{snd=localStorage.getItem('blr-sound')!=='off'}catch(e){}
@@ -23,7 +23,11 @@ function thud(){const a=audio();if(!a)return;const t=a.currentTime,n=Math.floor(
 for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n)**2;
 const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=260;g.gain.value=.9;src.connect(f);f.connect(g);g.connect(master);src.start(t);}
 /* rough road: a rattle of clicks over pebbles, a hollow clunk in a pothole, a thump over a breaker */
-function bump(kind){const a=audio();if(!a)return;const t=a.currentTime,n=Math.floor(a.sampleRate*(kind==='pebbles'?.3:.22)),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);
+function bump(kind){const a=audio();if(!a)return;const t=a.currentTime,n=Math.floor(a.sampleRate*(kind==='pebbles'?.3:kind==='splash'?.5:.22)),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);
+if(kind==='splash'){/* a wash of noise that swells and fades, through a band that sweeps down */
+ for(let i=0;i<n;i++){const u=i/n;ch[i]=(Math.random()*2-1)*Math.min(1,u*12)*(1-u)**2;}
+ const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(2400,t);f.frequency.exponentialRampToValueAtTime(700,t+.45);
+ g.gain.value=.6;src.connect(f);f.connect(g);g.connect(master);src.start(t);return;}
 if(kind==='pebbles'){for(let k=0;k<9;k++){const at=Math.floor(Math.random()*(n-400));for(let i=0;i<300;i++)ch[at+i]+=(Math.random()*2-1)*(1-i/300)**3*.8;}}
 else for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n)**3;
 const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type=kind==='pebbles'?'bandpass':'lowpass';f.frequency.value=kind==='pebbles'?2600:kind==='pothole'?420:190;
@@ -34,19 +38,29 @@ for(const k of yelp?[0]:[0,1]){const t=t0+k*.17,o=a.createOscillator(),f=a.creat
  o.frequency.setValueAtTime(yelp?900:560,t);o.frequency.exponentialRampToValueAtTime(yelp?520:250,t+.11);f.type='bandpass';f.frequency.value=yelp?1400:900;f.Q.value=1.4;
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(yelp?.35:.5,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.13);
  o.connect(f);f.connect(g);if(a.createStereoPanner){const pn=a.createStereoPanner();pn.pan.value=pan;g.connect(pn);pn.connect(master);}else g.connect(master);o.start(t);o.stop(t+.15);}}
-/* an auto's rubber bulb horn: two nasal honks, "pom pom" */
-function pom(pan){const a=audio();if(!a)return;const t0=a.currentTime;
-for(const k of[0,1]){const t=t0+k*.2,o=a.createOscillator(),o2=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='square';o2.type='sawtooth';
- o.frequency.setValueAtTime(410,t);o.frequency.linearRampToValueAtTime(370,t+.15);o2.frequency.setValueAtTime(414,t);o2.frequency.linearRampToValueAtTime(372,t+.15);
- f.type='bandpass';f.frequency.value=1100;f.Q.value=2.5;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.setValueAtTime(.3,t+.11);g.gain.exponentialRampToValueAtTime(.0001,t+.17);
- o.connect(f);o2.connect(f);f.connect(g);if(a.createStereoPanner){const pn=a.createStereoPanner();pn.pan.value=pan;g.connect(pn);pn.connect(master);}else g.connect(master);o.start(t);o2.start(t);o.stop(t+.19);o2.stop(t+.19);}}
-/* the two-stroke put-put of a nearby auto. level 0–1 sets the volume; the nodes are made once and kept */
+/* horns: kind 'auto' is an auto's rubber bulb horn, two nasal honks ("pom pom"); 'jeep' a jeepney's two-tone
+   blare ("beep beep"), two notes sounding together; 'trike' a tricycle's thin, quick "meep meep" */
+const HORN={auto:{f:[410,370],f2:[414,372],d:.17,gap:.2,bp:1100,q:2.5,g:.3},jeep:{f:[330,312],f2:[415,394],d:.25,gap:.3,bp:900,q:1.6,g:.32},
+ trike:{f:[660,620],f2:[664,624],d:.1,gap:.15,bp:1700,q:3,g:.22}};
+function pom(pan,kind='auto'){const a=audio();if(!a)return;const t0=a.currentTime,H=HORN[kind]||HORN.auto;
+for(const k of[0,1]){const t=t0+k*H.gap,o=a.createOscillator(),o2=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='square';o2.type='sawtooth';
+ o.frequency.setValueAtTime(H.f[0],t);o.frequency.linearRampToValueAtTime(H.f[1],t+H.d-.02);o2.frequency.setValueAtTime(H.f2[0],t);o2.frequency.linearRampToValueAtTime(H.f2[1],t+H.d-.02);
+ f.type='bandpass';f.frequency.value=H.bp;f.Q.value=H.q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(H.g,t+.02);g.gain.setValueAtTime(H.g,t+H.d-.06);g.gain.exponentialRampToValueAtTime(.0001,t+H.d);
+ o.connect(f);o2.connect(f);f.connect(g);if(a.createStereoPanner){const pn=a.createStereoPanner();pn.pan.value=pan;g.connect(pn);pn.connect(master);}else g.connect(master);o.start(t);o2.start(t);o.stop(t+H.d+.02);o2.stop(t+H.d+.02);}}
+/* a startled rooster: three quick squawks */
+function cluck(pan){const a=audio();if(!a)return;const t0=a.currentTime;
+for(let k=0;k<3;k++){const t=t0+k*.11,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';
+ o.frequency.setValueAtTime(720+k*60,t);o.frequency.exponentialRampToValueAtTime(1250+k*80,t+.05);o.frequency.exponentialRampToValueAtTime(800,t+.09);f.type='bandpass';f.frequency.value=1500;f.Q.value=2;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.28,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
+ o.connect(f);f.connect(g);if(a.createStereoPanner){const pn=a.createStereoPanner();pn.pan.value=pan;g.connect(pn);pn.connect(master);}else g.connect(master);o.start(t);o.stop(t+.1);}}
+/* the engine of the nearest vehicle: level 0–1 sets the volume, hz the pitch (an auto's two-stroke put-put is 68,
+   a jeepney's diesel lower, a tricycle's motorbike higher); the nodes are made once and kept */
 let eng=null;
-function engine(level){if(!eng&&!level)return;const a=audio();if(!a)return;
+function engine(level,hz=68){if(!eng&&!level)return;const a=audio();if(!a)return;
 if(!eng){const o=a.createOscillator(),f=a.createBiquadFilter(),am=a.createGain(),lfo=a.createOscillator(),lg=a.createGain(),g=a.createGain();
  o.type='sawtooth';o.frequency.value=68;f.type='lowpass';f.frequency.value=340;am.gain.value=.5;lfo.type='square';lfo.frequency.value=13;lg.gain.value=.5;g.gain.value=0;
- o.connect(f);f.connect(am);lfo.connect(lg);lg.connect(am.gain);am.connect(g);g.connect(master);o.start();lfo.start();eng={g};}
-eng.g.gain.setTargetAtTime(level*.22,a.currentTime,.1);}
+ o.connect(f);f.connect(am);lfo.connect(lg);lg.connect(am.gain);am.connect(g);g.connect(master);o.start();lfo.start();eng={g,o,lfo};}
+eng.g.gain.setTargetAtTime(level*.22,a.currentTime,.1);eng.o.frequency.setTargetAtTime(hz,a.currentTime,.2);eng.lfo.frequency.setTargetAtTime(hz*.19,a.currentTime,.2);}
 function setSnd(on,user=true){snd=on;try{localStorage.setItem('blr-sound',on?'on':'off')}catch(e){}$('snd').setAttribute('aria-pressed',String(on));$('snd').setAttribute('aria-label',on?'Sound on':'Sound off');if(on&&user)arm();else if(!on){if(ac)ac.suspend().catch(()=>{});if(typeof stopVoice==='function')stopVoice();}}
 $('snd').addEventListener('click',e=>{e.stopPropagation();setSnd(!snd);});
 $('snd').addEventListener('pointerdown',e=>e.stopPropagation());

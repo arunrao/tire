@@ -1,7 +1,7 @@
 /* Back Lane Roller · game.js
    Dust puffs, game state, timed pushes and scoring, input, the main loop (physics, collisions,
    camera, stick pose, Moo bubble, HUD), the world and tire pickers, best scores per world and tire,
-   voice-line moments, the Bhow! and Pom pom! bubbles, and start-up.
+   voice-line moments, the Bhow! and horn (Pom pom!, Beep beep!, Meep meep!) bubbles, and start-up.
    Uses: every file before it. The chosen tire (tire, from tire.js) scales the physics. */
 /* ---------- dust puffs ---------- */
 const puffG=new T.IcosahedronGeometry(.16,0),puffs=[];
@@ -9,16 +9,17 @@ for(let i=0;i<26;i++){const m=new T.Mesh(puffG,new T.MeshLambertMaterial({color:
 let pi=0;const puff=(x,y,z,n=1)=>{for(let k=0;k<n;k++){const p=puffs[pi++%puffs.length];p.t=0;p.vx=(Math.random()-.5)*1.2;p.vy=.5+Math.random()*.6;p.m.position.set(x+(Math.random()-.5)*.3,y+elev(-z),z);p.m.visible=true;}};
 
 /* ---------- state ---------- */
-/* best score per world and tire, keyed 'cycle' (country) or 'gully-cycle'; saved as blr-best-<key>.
-   A best from before tires existed came from the car tire, so it moves there */
-const bests={},bestKey=()=>(WID==='gully'?'gully-':'')+tire.id;
-try{for(const t of TIRES)for(const k of[t.id,'gully-'+t.id])bests[k]=+localStorage.getItem('blr-best-'+k)||0;
- const old=+localStorage.getItem('blr-best-score')||0;if(old){if(old>bests.car){bests.car=old;localStorage.setItem('blr-best-car',old);}localStorage.removeItem('blr-best-score');}}catch(e){for(const t of TIRES)for(const k of[t.id,'gully-'+t.id])bests[k]=bests[k]||0;}
+/* best score per world and tire, keyed 'cycle' (country), 'gully-cycle' (Mumbai), 'manila-cycle' and so on;
+   saved as blr-best-<key>. A best from before tires existed came from the car tire, so it moves there */
+const WORLD_IDS=Object.keys(WORLDS),bests={},keyFor=(w,t)=>(w==='country'?'':w+'-')+t,bestKey=()=>keyFor(WID,tire.id);
+const allKeys=()=>WORLD_IDS.flatMap(w=>TIRES.map(t=>keyFor(w,t.id)));
+try{for(const k of allKeys())bests[k]=+localStorage.getItem('blr-best-'+k)||0;
+ const old=+localStorage.getItem('blr-best-score')||0;if(old){if(old>bests.car){bests.car=old;localStorage.setItem('blr-best-car',old);}localStorage.removeItem('blr-best-score');}}catch(e){for(const k of allKeys())bests[k]=bests[k]||0;}
 let best=0;
 let jolt=0,score=0,mult=1,since=9,streak=0,perfects=0,topStreak=0;
 let hop=0,hopV=0,sink=0,slowSay=0,st='title',s=0,x=0,v=6,steer=0,lean=0,yaw=0,base=0,lowT=0,wob=0,pushA=0,pushCd=0,next=45,crashT=0,why='',dir=1,puffT=0,shake=0;
 const keys={l:false,r:false,p:false};
-function reset(){score=0;mult=1;since=9;streak=0;perfects=0;topStreak=0;herd.forEach(c=>scene.remove(c.g));herd=[];signs.forEach(g=>scene.remove(g));signs=[];clearDogs();clearAutos();$('moo').hidden=true;$('bhow').hidden=true;$('pom').hidden=true;s=0;x=cx(0);v=st==='play'?7.5:6;steer=0;lean=0;yaw=0;base=0;lowT=0;crashT=0;next=st==='play'?40:30;pushA=0;hop=hopV=sink=0;
+function reset(){score=0;mult=1;since=9;streak=0;perfects=0;topStreak=0;herd.forEach(c=>scene.remove(c.g));herd=[];signs.forEach(g=>scene.remove(g));signs=[];clearDogs();clearAutos();clearRoosters();$('moo').hidden=true;$('bhow').hidden=true;$('pom').hidden=true;s=0;x=cx(0);v=st==='play'?7.5:6;steer=0;lean=0;yaw=0;base=0;lowT=0;crashT=0;next=st==='play'?40:30;pushA=0;hop=hopV=sink=0;
 obs.forEach(o=>scene.remove(o.m));obs=[];
 chunks.forEach((c,i)=>fill(c,(i-1)*LEN));trees.forEach((t,i)=>placeTree(t,-10+i*5.4+hash(i)*3));posts.forEach((p,i)=>placePost(p,-10+i*PS));gullyReset();}
 function vmax(){return Math.min(23,14+s/120)}
@@ -34,15 +35,17 @@ else{g=2.2;streak=0;}
 pushCd=auto?.9:.12;since=0;tock(snd_k);if(g>0)g*=tire.push;v=g>0?Math.max(v,Math.min(vmax(),v+g)):Math.max(0,v+g);pushA=1;puff(x,.15,-s+.5,3);
 const b=$('kp');b.classList.add('on');setTimeout(()=>keys.p||b.classList.remove('on'),130);}
 function start(){st='play';reset();jolt=0;slowSay=3;say('start',true);$('mult').className='mult';$('ov').hidden=true;cv.focus?.();}
-/* rough road in the gully: pebbles rattle the tire, small potholes jolt and slow it, speed breakers bounce it.
+/* rough road in the cities: pebbles rattle the tire, small potholes jolt and slow it, speed breakers bounce it,
+   floods (Manila) drag it with a splash.
    Each piece acts once. Jolts and losses scale with the tire's toughness (tire.jolt). */
 function rough(o){if(o.hit)return;o.hit=true;const sd=Math.random()<.5?-1:1;
  if(o.d.soft==='pebbles'){jolt=sd*.16*tire.jolt;v=Math.max(0,v-.45*tire.jolt);hopV=Math.max(hopV,.6);bump('pebbles');puff(x,.1,-s,3);}
  else if(o.d.soft==='pothole'){jolt=sd*.3*tire.jolt;v*=1-.2*tire.jolt;hop=-.14;hopV=2.2;shake=.12;bump('pothole');puff(x,.1,-s,4);}
+ else if(o.d.soft==='flood'){v*=1-.28*tire.puddle;jolt=sd*.06*tire.jolt;shake=.08;bump('splash');puff(x,.15,-s,6);if(Math.random()<.6)say('flood');}
  else if(o.d.soft==='breaker'){const fast=v>9;hopV=fast?1.2+v*.07:.9;v*=fast?.7:.9;jolt=sd*(fast?.14:.05)*tire.jolt;shake=fast?.2:.06;bump('breaker');if(fast&&Math.random()<.6)say('bump');}}
 function crash(msg,ditch){if(st!=='play')return;st='crash';why=msg;crashT=0;dir=(x-cx(s))>=0||lean<0?-1:1;if(lean>.05)dir=1;
 if(ditch){dir=(x-cx(s))>0?-1:1;}shake=.35;thud();puff(x,.3,-s,8);
-say(ditch?(WID==='gully'?'gutter':'ditch'):/topple/.test(msg)?'topple':/pothole/.test(msg)?'pothole':/auto/.test(msg)?'autohit':'hit',true);}
+say(ditch?(STREET?'gutter':'ditch'):/topple/.test(msg)?'topple':/pothole/.test(msg)?'pothole':/auto|jeepney|tricycle/.test(msg)?'autohit':'hit',true);}
 const fmt=n=>Math.floor(n).toLocaleString('en-US');
 function endCard(){const pts=Math.floor(score),nb=pts>best;if(nb){best=bests[bestKey()]=pts;try{localStorage.setItem('blr-best-'+bestKey(),best)}catch(e){}say('best',true,false);}
 $('ovT').textContent=nb?`New best: ${fmt(pts)}`:`Scored ${fmt(pts)}`;
@@ -50,14 +53,14 @@ $('ovP').textContent=`${why}. Rolled ${fmt(s)} m with ${perfects?perfects:'no'} 
 $('ovS').textContent=bestTxtFor();$('go').textContent='Roll again';$('ov').hidden=false;}
 
 /* ---------- world and tire pickers (on the start and end cards) ---------- */
-const bestTxtFor=()=>`Best with the ${tire.name.toLowerCase()}${WID==='gully'?' in the gully':''}: ${fmt(best)}`;
-function chooseWorld(id,save=true){if(st==='play')return;setWorld(id);
+const bestTxtFor=()=>`Best with the ${tire.name.toLowerCase()}${WORLDS[WID].inTxt}: ${fmt(best)}`;
+function chooseWorld(id,save=true){if(st==='play')return;setWorld(id);loadVoices();
 for(const el of document.querySelectorAll('#wpick .wopt')){const on=el.dataset.id===WID;el.classList.toggle('sel',on);el.querySelector('input').checked=on;}
 if(save)try{localStorage.setItem('blr-world',WID)}catch(e){}
 best=bests[bestKey()]||0;st='title';v=6;base=0;reset();
 if($('go').textContent==='Roll again')$('ovS').textContent=bestTxtFor();else $('ovT').textContent=WORLDS[WID].title;}
 $('wpick').addEventListener('change',e=>{if(e.target.name==='world')chooseWorld(e.target.value);});
-addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&st!=='play'&&!(e.target.closest&&e.target.closest('.kit')))chooseWorld(WID==='gully'?'country':'gully');});
+addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&st!=='play'&&!(e.target.closest&&e.target.closest('.kit')))chooseWorld(WORLD_IDS[(WORLD_IDS.indexOf(WID)+1)%WORLD_IDS.length]);});
 $('pick').innerHTML=TIRES.map(t=>tireCard(t,true)).join('');
 function chooseTire(id,save=true){showTire(id);best=bests[bestKey()]||0;
 for(const el of document.querySelectorAll('#pick .tcard')){const on=el.dataset.id===tire.id;el.classList.toggle('sel',on);el.querySelector('input').checked=on;}
@@ -98,7 +101,7 @@ if(st==='play'){
   jolt*=Math.max(0,1-dt*5);lean+=((-steer*.22)+slow*.42*Math.sin(wob)+jolt-lean)*Math.min(1,dt*6);yaw=Math.atan2(-vx,Math.max(v,1))*.8;
   if(v<tire.topV){lowT+=dt;if(lowT>.9)crash('Ran out of push and toppled');}else lowT=Math.max(0,lowT-dt);
   if(Math.abs(off)>h0+.62)crash(WORLDS[WID].ditch,true);
-  for(const o of obs){if(Math.abs(o.s-s)<o.d.hz+.5&&Math.abs(o.x-x)<o.d.hx+tire.hit){
+  for(const o of obs){if(Math.abs(o.s-s)<o.d.hz+.5&&Math.abs(o.x-x)<o.hx+tire.hit){
     if(o.d.soft){rough(o);}
     else if(o.type==='puddle'){v=Math.max(0,v-v*2.2*tire.puddle*dt);if(!o.hit){o.hit=true;puff(x,.2,-s,4);}}
     else{if(o.d.sink)sink=o.d.sink;crash(o.d.crash);v=0;break;}}}
@@ -106,8 +109,8 @@ if(st==='play'){
   while(s+125>next){spawn(next);const g=Math.max(9,(13+Math.random()*13)*(1-Math.min(.45,s/3500)));next+=g;}
 }else if(st==='title'){
   let tgt=cx(s+5);for(const o of herd){const d=o.s-s;if(d>0&&d<18&&o.mode!=='graze'&&o.mode!=='done'&&Math.abs(o.x-tgt)<2.2){tgt=o.x+(o.x>o.c?-1:1)*2.2;break;}}
-  for(const a of autos){const d=a.s-s;if(a.kind==='on'&&d>0&&d<26&&Math.abs(a.x-tgt)<AW+.9){tgt=a.x-(AW+1.1);break;}}
-  for(const o of obs){const d=o.s-s;if(d>0&&d<16&&o.type!=='puddle'&&!o.d.soft&&Math.abs(o.x-tgt)<o.d.hx+.9){tgt=o.x+(o.x>cx(o.s)?-1:1)*(o.d.hx+1.1);break;}}
+  for(const a of autos){const d=a.s-s;if(a.kind==='on'&&d>0&&d<26&&Math.abs(a.x-tgt)<a.aw+.9){tgt=a.x-(a.aw+1.1);break;}}
+  for(const o of obs){const d=o.s-s;if(d>0&&d<16&&o.type!=='puddle'&&!o.d.soft&&Math.abs(o.x-tgt)<o.hx+.9){tgt=o.x+(o.x>cx(o.s)?-1:1)*(o.hx+1.1);break;}}
   const vx=Math.max(-4,Math.min(4,(tgt-x)*2));x+=vx*dt;s+=v*dt;steer=vx/4;lean+=(-steer*.2-lean)*Math.min(1,dt*5);yaw=Math.atan2(-vx,v)*.8;
   if(since>.58){since=0;pushA=1;}
   while(s+125>next){spawn(next);next+=16+Math.random()*12;}
@@ -117,7 +120,7 @@ if(st==='play'){
   lean+=(dir*1.42-lean)*Math.min(1,dt*(crashT<.25?2:5));
   if(crashT>1.1&&$('ov').hidden)endCard();
 }
-pushA=Math.max(0,pushA-dt*3.2);since+=dt;updateCows(dt);updateDogs(dt);updateAutos(dt);
+pushA=Math.max(0,pushA-dt*3.2);since+=dt;updateCows(dt);updateDogs(dt);updateAutos(dt);updateRoosters(dt);
 /* tire pose */
 /* hop: the tire's bounce off breakers, pebbles and potholes; it lands, bounces once more if it fell fast, then settles */
 if(hop||hopV){hopV-=16*dt;hop+=hopV*dt;if(hop<=0&&hopV<0){hop=0;hopV=hopV<-1.4?-hopV*.3:0;}}
@@ -154,7 +157,7 @@ let bd=null;for(const d of dogs)if(d.barkT>0&&(!bd||d.barkT>bd.barkT))bd=d;
 const bb=$('bhow');if(bd){bhowV.set(bd.x,1.25+bd.y,-bd.s).project(cam);if(bhowV.z<1&&Math.abs(bhowV.x)<1.1){bb.hidden=false;bb.style.left=((bhowV.x+1)/2*stage.clientWidth)+'px';bb.style.top=((1-bhowV.y)/2*stage.clientHeight)+'px';}else bb.hidden=true;}else bb.hidden=true;
 /* Pom pom! bubble: over a honking auto, or at the bottom edge on its side while it's still behind the camera */
 let ha=null;for(const a of autos)if(a.pomT>0&&(!ha||a.pomT>ha.pomT))ha=a;
-const pb=$('pom');if(ha){if(ha.s<s-5){pb.hidden=false;pb.style.left=(ha.x>x-.2?84:16)+'%';pb.style.top=(stage.clientHeight-40)+'px';}
+const pb=$('pom');if(ha){if(pb.textContent!==ha.honkTxt)pb.textContent=ha.honkTxt;if(ha.s<s-5){pb.hidden=false;pb.style.left=(ha.x>x-.2?84:16)+'%';pb.style.top=(stage.clientHeight-40)+'px';}
  else{pomV.set(ha.x,2.2,-ha.s).project(cam);if(pomV.z<1&&Math.abs(pomV.x)<1.1){pb.hidden=false;pb.style.left=((pomV.x+1)/2*stage.clientWidth)+'px';pb.style.top=((1-pomV.y)/2*stage.clientHeight)+'px';}else pb.hidden=true;}}else pb.hidden=true;
 /* HUD */
 const dTxt=fmt(score)+'|'+mult;if(dTxt!==distTxt){distTxt=dTxt;$('score').textContent=fmt(score);const me=$('mult');me.textContent='×'+mult;me.className='mult m'+mult;}
