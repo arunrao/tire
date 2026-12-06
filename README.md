@@ -71,6 +71,7 @@ https://arunrao.github.io/tire/
 - The lane curves and slowly narrows the further you go. Look ahead and keep to the middle.
 - Puddles don't end your run, but they slow you down sharply, so push again afterwards.
 - **In the gully** there are no hills or cows, but the street is narrower, and the kerb and open gutter are close on both sides. A fruit cart blocks half the street. The road is broken: **steer round the big potholes** (the ones with a red rag on a stick), which end the run. Pebbles, small potholes and speed breakers only jolt and slow you, and a breaker at speed throws the tire up, so push again after each one.
+- **Autorickshaws** in the gully keep to the right half of the street as you see it (Mumbai traffic keeps left). **Keep left** when you hear a "Pom pom!": an auto is coming up behind you, and it waits, honking and yelling, until you make room. Oncoming autos stop if you're in their way, but running into one ends the run.
 - **Street dogs** in the gully wake up and chase you, lunging with a "Bhow!". A nip slows you and knocks you sideways but never ends the run. Go faster than the dog to leave it behind, or steer away as it lunges.
 
 ## Game rules in detail
@@ -89,8 +90,10 @@ https://arunrao.github.io/tire/
 | Gas cylinder (gully) | Crash | "Clanged into a gas cylinder" |
 | Fruit cart (gully; blocks about half the street) | Crash | "Ran into a fruit cart" |
 | Big pothole (gully; a red rag on a stick marks it) | Falls in | "Fell into a pothole" |
+| Oncoming autorickshaw (gully) | Crash | "Ran into an auto" |
 | Gutter (leaving the gully street) | Crash | "Rolled into the gutter" |
 | Pebbles, small pothole, speed breaker (gully) | **Jolt and slow you**; don't end the run | none |
+| Steering into an overtaking auto (gully) | **Knocks you sideways and costs 25% of your speed**; doesn't end the run | "Bump!" pop-up |
 | Street dog nip (gully) | **Slows you and knocks you sideways**; doesn't end the run | "Nip!" pop-up |
 | Too slow for 0.9 s (under 1.5, 1.3 or 1.1 m/s for the cycle, scooter or car tire) | Topples over | "Ran out of push and toppled" |
 | Puddle | **Slows you down**; doesn't end the run | none |
@@ -110,7 +113,7 @@ Pick a world with the two buttons at the top of the start card, or on the end ca
 | Bends | Sines of 7 m and 3 m | Gentler: sines of 2.4 m and 1.1 m |
 | Obstacles | Rock, hay bale, crate, log, puddle; cows | Crate, puddle, water drum, gas cylinder, fruit cart, big pothole |
 | Rough road | None | Pebbles, small potholes, speed breakers |
-| Animals | Cows crossing | Street dogs chasing |
+| Animals and traffic | Cows crossing | Street dogs chasing; autorickshaws coming and overtaking |
 | Off the edge | "Rolled into the ditch" | "Rolled into the gutter" |
 
 Tires, pushing, speed, the multiplier and voice lines work the same in both. Shop names on the gully boards are made up.
@@ -210,6 +213,7 @@ All sounds are made in the browser with the Web Audio API; there are no audio fi
 | **Moo** | Plays at the moment a cow's "Moo!" bubble appears, once per cow. It's panned toward the cow's side of the screen and quieter for cows further away. |
 | Push tock | Every push. Perfect pushes are brighter, with a chime that rises as your streak grows; Good is mid; Too early is a dull clunk; held pushes are soft. |
 | Crash thud | When the run ends in a crash, topple, ditch, gutter or pothole. |
+| Auto horn and engine | A two-note rubber bulb horn ("pom pom"), panned toward the auto, with each honk; a two-stroke put-put that grows louder as an auto gets closer (within 45 m). |
 | Dog bark | Two quick barks, panned toward the dog, when it starts to chase and before each lunge; a yelp-like bark when it nips. |
 | Road bumps | A rattle of clicks over pebbles, a hollow clunk in a small pothole, a deep thump over a speed breaker. |
 | Voice lines | See [Voice lines](#voice-lines). |
@@ -233,6 +237,9 @@ Unseen neighbours comment on your rolling in cheeky Bambaiya, Mumbai's street Hi
 | Gutter / ditch | *Gutter mein gaya! Ab naha ke aa!* (Into the gutter! Go have a bath now!) · *Khadde mein gaya!* |
 | Fell into a big pothole | *Gaddhe mein gaya!* (Into the pothole!) · *Gaddha nahi dikha kya, re?* · *Sarkari gaddha, bhidu!* (A government pothole, pal!) |
 | Over a speed breaker above 9 m/s (60%) | *Uchhal gaya, re!* (Up it flew!) · *Breaker dekh ke, bhai!* (Watch the breaker, bro!) |
+| An auto is held up by you | *Abey, road pe kyu khel raha hai?* (Oi, why are you playing on the road?) · *Hat na bhai, side de!* · *Road tere baap ka hai kya?* (Does your dad own the road or what?) · *Ae tyre-wale, side mein chal!* |
+| An overtaking auto honks and you're in its way (when no other line is showing) | *Peeche auto hai, side ho ja!* (Auto behind you, move aside!) · *Left le, left!* |
+| Ran into an auto | *Auto se bhid gaya!* · *Baith ja, meter chalu hai!* (Hop in, the meter's running!) |
 | A dog starts to chase (half the time) | *Kutta peeche pada hai, bhaag!* (The dog's after you, run!) · *Bhaag, Moti aa raha hai!* · *Tommy, chhod de usko!* (Tommy, leave him alone!) |
 | A cow starts to cross (half the time) | *Arre, gaay! Side se le!* (Oi, a cow! Go round it!) |
 | New best | *Apun ka naya record!* (A new record for us!) · *Tu toh hero nikla, re!* |
@@ -265,6 +272,9 @@ Unseen neighbours comment on your rolling in cheeky Bambaiya, Mumbai's street Hi
   - **Pebbles:** a scatter of stones about 1.3 m wide and 2.2 m long, added 6 m after 40% of obstacle slots. Rolling over them jolts the tire sideways and costs 0.45 m/s (both scaled by the tire's jolt factor: ×1.4 cycle, ×0.6 car).
   - **Small pothole:** about 0.5 m across, sometimes with muddy water. It dips the tire, jolts it sideways and costs 20% of your speed (scaled the same way).
   - **Big pothole:** about 1.1 m across with rubble round it and a stick with a red rag. Rolling into it ends the run: the tire sinks in and falls over.
+  - **Autorickshaws:** they drive in the right half of the street as you see it (traffic keeps left).
+    - **Oncoming:** from 100 m, 9% of obstacle slots send one down the street towards you at 6–8 m/s. It honks at 38 m. If the tire is in its path within 24 m it brakes to a stop, honking, and the driver yells. Running into it ends the run.
+    - **Overtaking:** from 80 m, one comes up from behind every 14–28 s at 5 m/s faster than you (at least 9 m/s). It honks 30 m back ("Pom pom!" shows at the bottom edge on its side). If you're in its way it hangs back about 9 m, honking and yelling; after 3.5 s it tries the other side if there's room. It never hits you from behind, but steering into it as it passes knocks you sideways and costs 25% of your speed.
   - **Street dogs:** from 120 m, 14% of obstacle slots also put a dog on the footpath (two dogs together 30% of the time after 500 m). The dog wakes when the tire is 9–15 m away, barks and chases at up to 8–10 m/s (a little faster further on). Running beside the tire, it lunges every 1.3–1.9 s; a lunge that reaches the tire is a **nip**: −1.3 m/s and a sideways knock away from the dog (both × the tire's jolt factor). It gives up after 3 nips, 7 s, or once 7 m behind. Dogs never end the run, and they never chase on the country lane.
   - **Speed breaker:** a black-and-yellow hump across the whole street, so you can't steer round it. From 80 m, 12% of obstacle slots. Above 9 m/s the tire is thrown up, jolted and loses 30% of its speed; slower, it bumps over and loses 10%.
 
@@ -334,6 +344,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 │   ├── tire.js       The three tire models, stick, tip and hand
 │   ├── hazards.js    Obstacles, cows and crossing signs
 │   ├── dogs.js       Street dogs that chase and nip in the gully
+│   ├── autos.js      Autorickshaws in the gully: oncoming and overtaking
 │   ├── audio.js      Synthesized sounds and the sound toggle
 │   ├── voice.js      Bambaiya voice lines: speech bubble and optional recorded clips
 │   └── game.js       State, pushes and scoring, input, main loop, HUD, start-up
@@ -350,7 +361,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 **Loading.** `index.html` loads Google Fonts and `css/style.css` in the head. At the end of the body it loads three.js r128 from cdnjs, then `js/tires.js` (tire data, no three.js needed) and `js/kit.js`. `kit.js` fills in the Lane kit section, including the tire cards, which works even without three.js. Then it checks for three.js:
 
 - if it's missing, the game area shows "Could not load the 3D library";
-- otherwise it adds the nine game scripts with `async = false`, so they run in a fixed order: **scene → world → gully → tire → hazards → dogs → audio → voice → game**.
+- otherwise it adds the ten game scripts with `async = false`, so they run in a fixed order: **scene → world → gully → tire → hazards → dogs → autos → audio → voice → game**.
 
 **Shared scope.** The scripts are classic scripts, not modules, so their top-level `const`, `let` and `function` names are shared. Each file can use names defined in the files before it, and each file's header comment lists what it uses. Function declarations also appear on `window`; nothing else does. Keep names distinct across files, because a duplicate top-level `const` or `let` stops the page with an error.
 
@@ -418,8 +429,13 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 - `spawnDogs()` lays one or two dogs on the footpath; `clearDogs()` removes them all.
 - `updateDogs()` moves each dog through `lie → chase → back → done`: it matches the tire's pace up to its own top speed, runs beside the tire, lunges, and calls `nip()` when a lunge connects. Legs, body bob, head and tail follow its speed. `woof()` barks and lights its Bhow! bubble.
 
+**`js/autos.js`:**
+- `makeAuto()` builds a Mumbai autorickshaw: black body and cowl, yellow canopy, windscreen, headlamp, handlebar, three wheels and a driver in khaki.
+- `spawnOncoming()` sends one down the street towards the tire; `spawnOvertaker()` starts one 45 m behind. `clearAutos()` removes them.
+- `updateAutos()` drives them in their lane (`autoLane()`), checks whether the tire is in the way (`tireClear()`), brakes or hangs back, honks (`honk()`), yells, switches sides, handles contact, spins the wheels and sets the engine volume.
+
 **`js/voice.js`:**
-- `LINES` holds the voice lines by moment (`start`, `perfect`, `early`, `slow`, `hit`, `topple`, `gutter`, `ditch`, `pothole`, `bump`, `dog`, `cow`, `best`), each as romanised text, Devanagari and English.
+- `LINES` holds the voice lines by moment (`start`, `perfect`, `early`, `slow`, `hit`, `topple`, `gutter`, `ditch`, `pothole`, `bump`, `dog`, `auto`, `autoback`, `autohit`, `cow`, `best`), each as romanised text, Devanagari and English.
 - `CLIPS` lists the lines that have a recording in `audio/voice/` (none yet). `playClip()` plays one when sound is on, either cutting off or queueing behind a clip still playing; `stopVoice()` stops it.
 - `say(kind, force, cut, delay)` picks a line (never the same one twice in a row), shows the bubble, and plays its clip if there is one. Lines are at least 2.2 s apart unless `force` is set; `cut` stops a clip still playing. `hush()` stops the clip and hides the bubble.
 
@@ -477,6 +493,7 @@ The main values to change. **File** is the file under `js/`; **Where** is the fu
 | Gully obstacle mix | hazards.js | `spawn()`, `WID==='gully'` branch | see [Obstacles](#obstacles) |
 | Rough-road effects | game.js | `rough()` | pebbles −0.45 m/s; small pothole −20%; breaker −30% above 9 m/s, else −10%; all × `tire.jolt` except the breaker's |
 | Pebble and breaker chance | hazards.js | `spawn()` | pebbles 40% of slots; breaker 12% of slots from 80 m |
+| Auto traffic | hazards.js / autos.js | `spawn()`, `updateAutos()` | oncoming 9% of slots from 100 m at 6–8 m/s; overtaker every 14–28 s from 80 m at your speed + 5 (min 9) m/s; waits 3.5 s before switching sides |
 | Dog chance | hazards.js | `spawn()` | 14% of slots from 120 m; a pair 30% after 500 m (`spawnDogs()`) |
 | Dog speed, wake-up, give-up | dogs.js | `spawnDogs()`, `updateDogs()` | 8–10 m/s + up to 1.5 by 1800 m; wakes 9–15 m away; gives up after 3 nips, 7 s, or 7 m behind |
 | Nip cost | dogs.js | `nip()` | −1.3 m/s and a 0.26 sideways knock, × `tire.jolt` |
@@ -551,6 +568,7 @@ Before sharing a new version, check:
 - [ ] The start card has **Country lane** and **Mumbai gully** buttons; clicking one or pressing G switches the scene behind the card, and the choice survives a reload.
 - [ ] The gully shows chawl buildings with shop boards, awnings, laundry and lit windows, wires with kites, yellow-and-black kerbs and a skyline, with no country trees or fence. Switching back brings the trees and fence back, with no gully pieces left.
 - [ ] Gully obstacles (crate, puddle, drum, gas cylinder, fruit cart) each end the run with their own message (puddles only slow you), and steering off the street gives "Rolled into the gutter".
+- [ ] In the gully, an overtaking auto's horn sounds with a Pom pom! bubble at the bottom edge; if you're on the right it hangs back, honks and the driver yells, then passes once you move left (or squeezes past on the left after 3.5 s if you're far right). Oncoming autos honk, stop if you're in their path, and end the run if you hit them. The engine put-puts louder as an auto gets near.
 - [ ] Street dogs lie on the gully footpath, wake as you pass, bark with a Bhow! bubble, chase beside the tire and nip ("Nip!" and a slowdown, never a crash). At 12 m/s you outrun them; steering away from a lunge avoids the nip; a dog gives up after three nips and goes back to lie down.
 - [ ] Big potholes (red rag on a stick) can be seen in time, end the run with "Fell into a pothole", and the tire sinks into them. Pebbles, small potholes and speed breakers jolt and slow the tire, with their bump sounds, but never end the run; a fast breaker throws the tire up. The attract mode rolls straight over breakers and round big potholes.
 - [ ] Each world keeps its own Best per tire; the end card reads "Best with the cycle tire in the gully".

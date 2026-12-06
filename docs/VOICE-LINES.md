@@ -97,6 +97,31 @@ The neighbours in Back Lane Roller shout these lines. The game shows each one as
 | `dog-2.mp3` | Bhaag, Moti aa raha hai! | भाग, मोती आ रहा है! | Run, Moti’s coming! |
 | `dog-3.mp3` | Tommy, chhod de usko! | टॉमी, छोड़ दे उसको! | Tommy, leave him alone! |
 
+## An auto is held up by you (the driver yells)
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `auto-1.mp3` | Abey, road pe kyu khel raha hai? | अबे, रोड पे क्यों खेल रहा है? | Oi, why are you playing on the road? |
+| `auto-2.mp3` | Hat na bhai, side de! | हट ना भाई, साइड दे! | Move, bro, give way! |
+| `auto-3.mp3` | Road tere baap ka hai kya? | रोड तेरे बाप का है क्या? | Does your dad own the road or what? |
+| `auto-4.mp3` | Chal hat, chhote! Ghar ja! | चल हट, छोटे! घर जा! | Out of the way, kid! Go home! |
+| `auto-5.mp3` | Ae tyre-wale, side mein chal! | ऐ टायर-वाले, साइड में चल! | Hey, tyre boy, keep to the side! |
+
+## An overtaking auto honks and you are in its way
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `autoback-1.mp3` | Peeche auto hai, side ho ja! | पीछे ऑटो है, साइड हो जा! | Auto behind you, move aside! |
+| `autoback-2.mp3` | Left le, left! Auto aa raha hai! | लेफ्ट ले, लेफ्ट! ऑटो आ रहा है! | Keep left, left! An auto’s coming! |
+
+## Ran into an auto
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `autohit-1.mp3` | Auto se bhid gaya! | ऑटो से भिड़ गया! | Crashed into an auto! |
+| `autohit-2.mp3` | Baith ja, meter chalu hai! | बैठ जा, मीटर चालू है! | Hop in, the meter’s running! |
+| `autohit-3.mp3` | Dikhta nahi kya? Auto hai, auto! | दिखता नहीं क्या? ऑटो है, ऑटो! | Can’t you see? It’s an auto! |
+
 ## A cow starts to cross (half the time)
 
 | File | Say | Devanagari | Meaning |

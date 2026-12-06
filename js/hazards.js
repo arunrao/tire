@@ -54,6 +54,7 @@ function spawn(at){const h=hw(at),c=cx(at),r=Math.random();
 if(WID==='gully'){
  if(at>240&&r<.2&&h>2.3){addOb('drum',c-h+.6,at);addOb('crate',c+h-.7,at);return;}
  if(at>120&&Math.random()<.14)spawnDogs(at+3); /* dogs lie on the footpath, so they come on top of whatever is on the road */
+ if(at>100&&Math.random()<.09)spawnOncoming(at+8);
  if(at>80&&r>.88){addOb('breaker',c,at);return;}
  if(Math.random()<.4)addOb('pebbles',c+(Math.random()*2-1)*Math.max(0,h-.9),at+6);
  const ty=at<160?['crate','puddle','drum','gas','pothole','pothole']:['crate','puddle','drum','gas','cart','drum','pothole','pothole',...(at>200?['bigpothole','bigpothole']:[])];const t=ty[Math.random()*ty.length|0];
