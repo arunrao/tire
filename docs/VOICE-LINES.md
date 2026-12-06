@@ -1,0 +1,99 @@
+# Voice lines: recording script
+
+The neighbours in Back Lane Roller shout these lines. The game shows each one as a speech bubble with its English meaning. To have a line spoken too, record it and add it to the game (see the end of this file).
+
+**The voice:** an unseen Mumbai neighbour, or the chaiwala across the street: one person or several, men or women. Teasing, loud and quick, like shouting from a balcony, with a grin rather than anger. Keep each line under 2 seconds if you can, since lines come at least 2.2 s apart.
+
+## A run starts
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `start-1.mp3` | Chal, shuru kar! | चल, शुरू कर! | Go on, get started! |
+| `start-2.mp3` | Chalo bantai, dhakka maar! | चलो बंटाई, धक्का मार! | Come on mate, give it a push! |
+| `start-3.mp3` | Chal bhidu, dikha de! | चल भिडू, दिखा दे! | Go on pal, show them! |
+
+## A Perfect streak of 3, 6, 10, 20…
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `perfect-1.mp3` | Ekdum jhakaas! | एकदम झकास! | Absolutely fantastic! |
+| `perfect-2.mp3` | Ek number, bhidu! | एक नंबर, भिडू! | Top class, pal! |
+| `perfect-3.mp3` | Kya baat hai, boss! | क्या बात है, बॉस! | Nice one, boss! |
+| `perfect-4.mp3` | Bindaas chala raha hai! | बिंदास चला रहा है! | Rolling it like a boss! |
+| `perfect-5.mp3` | Solid, re! | सॉलिड, रे! | Solid! |
+
+## Pushed too early (30% of the time)
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `early-1.mp3` | Arre dheere, itni jaldi kya hai? | अरे धीरे, इतनी जल्दी क्या है? | Easy! What’s the rush? |
+| `early-2.mp3` | Aaram se, bhai! | आराम से, भाई! | Easy does it, bro! |
+| `early-3.mp3` | Abey, ruk na thoda! | अबे, रुक ना थोड़ा! | Oi, wait a sec! |
+
+## Speed gauge reads Push! (at most every 5 s)
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `slow-1.mp3` | Dhakka de na, zor se! | धक्का दे ना, ज़ोर से! | Push it, harder! |
+| `slow-2.mp3` | Soya hai kya? Chala! | सोया है क्या? चला! | Fallen asleep? Roll it! |
+| `slow-3.mp3` | Dhakka maarna bhool gaya kya? | धक्का मारना भूल गया क्या? | Forgot how to push, or what? |
+
+## Crashed into something
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `hit-1.mp3` | Abey, gir gaya! | अबे, गिर गया! | Oi, it fell over! |
+| `hit-2.mp3` | Waat lag gayi! | वाट लग गई! | Well, that’s wrecked! |
+| `hit-3.mp3` | Arre baap re! | अरे बाप रे! | Oh my god! |
+| `hit-4.mp3` | Dikhta nahi kya, re? | दिखता नहीं क्या, रे? | Can’t you see? |
+
+## The tire toppled over
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `topple-1.mp3` | Abey, gir gaya! | अबे, गिर गया! | Oi, it fell over! |
+| `topple-2.mp3` | Theek se chala na, gadhe! | ठीक से चला ना, गधे! | Roll it properly, you donkey! |
+| `topple-3.mp3` | Kya kar raha hai re, gadhe! | क्या कर रहा है रे, गधे! | What are you doing, you donkey! |
+| `topple-4.mp3` | Bas? Itna hi dum tha? | बस? इतना ही दम था? | That’s it? That’s all you had? |
+
+## Rolled into the gully gutter
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `gutter-1.mp3` | Gutter mein gaya! Ab naha ke aa! | गटर में गया! अब नहा के आ! | Into the gutter! Go have a bath now! |
+| `gutter-2.mp3` | Chhee! Gutter mein daal diya! | छी! गटर में डाल दिया! | Eww! Straight in the gutter! |
+| `gutter-3.mp3` | Theek se chala na, gadhe! | ठीक से चला ना, गधे! | Roll it properly, you donkey! |
+
+## Rolled into the country ditch
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `ditch-1.mp3` | Khadde mein gaya! | खड्डे में गया! | Into the ditch! |
+| `ditch-2.mp3` | Theek se chala na, gadhe! | ठीक से चला ना, गधे! | Roll it properly, you donkey! |
+| `ditch-3.mp3` | Waat lag gayi! | वाट लग गई! | Well, that’s wrecked! |
+
+## A cow starts to cross (half the time)
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `cow-1.mp3` | Arre, gaay! Side se le! | अरे, गाय! साइड से ले! | Oi, a cow! Go round it! |
+| `cow-2.mp3` | Gaay ko thokega kya? | गाय को ठोकेगा क्या? | Gonna hit the cow, are you? |
+
+## A new best score (plays after the crash line)
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `best-1.mp3` | Apun ka naya record! | अपुन का नया रिकॉर्ड! | A new record for us! |
+| `best-2.mp3` | Tu toh hero nikla, re! | तू तो हीरो निकला, रे! | You turned out a hero! |
+| `best-3.mp3` | Ek number! Naya record! | एक नंबर! नया रिकॉर्ड! | Top class! New record! |
+
+Some lines appear under more than one moment. For example, *Theek se chala na, gadhe!* is `topple-2`, `gutter-3` and `ditch-2`. Record it once and copy the file to each name.
+
+## Adding recordings to the game
+
+1. Record each line, trim the silence at both ends, and save it as an MP3 (mono, 64–96 kbps is plenty) named as in the tables, for example `start-2.mp3`.
+2. Put the files in `audio/voice/`.
+3. In `js/voice.js`, add each name, without `.mp3`, to `CLIPS`, for example `const CLIPS=new Set(["start-1","start-2","hit-1"]);`.
+4. Reload. A listed line plays its clip when sound is on; any line without a clip still shows its bubble, silently.
+
+You don't need every line: start with a few favourites. The game never requests a file that isn't listed in `CLIPS`, so missing files cause no errors.

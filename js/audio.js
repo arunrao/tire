@@ -22,7 +22,7 @@ if(kind==='perfect'){const o2=a.createOscillator(),g2=a.createGain();o2.type='si
 function thud(){const a=audio();if(!a)return;const t=a.currentTime,n=Math.floor(a.sampleRate*.45),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);
 for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n)**2;
 const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=260;g.gain.value=.9;src.connect(f);f.connect(g);g.connect(master);src.start(t);}
-function setSnd(on,user=true){snd=on;try{localStorage.setItem('blr-sound',on?'on':'off')}catch(e){}$('snd').setAttribute('aria-pressed',String(on));$('snd').setAttribute('aria-label',on?'Sound on':'Sound off');if(on&&user)arm();else if(!on){if(ac)ac.suspend().catch(()=>{});window.speechSynthesis?.cancel();}}
+function setSnd(on,user=true){snd=on;try{localStorage.setItem('blr-sound',on?'on':'off')}catch(e){}$('snd').setAttribute('aria-pressed',String(on));$('snd').setAttribute('aria-label',on?'Sound on':'Sound off');if(on&&user)arm();else if(!on){if(ac)ac.suspend().catch(()=>{});if(typeof stopVoice==='function')stopVoice();}}
 $('snd').addEventListener('click',e=>{e.stopPropagation();setSnd(!snd);});
 $('snd').addEventListener('pointerdown',e=>e.stopPropagation());
 setSnd(snd,false);

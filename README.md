@@ -3,7 +3,7 @@
 A small 3D browser game about the old pastime of rolling a hoop with a stick, retold with a worn tire. Push the tire in rhythm to keep it upright and build speed, steer around whatever is in the way, and stay off the edges. Faster rolling multiplies your score.
 
 - **Two worlds:** a dusty **country lane** at sunset, with hills, hay bales, logs, crossing cows and muddy ditches; and a **Mumbai gully** at dusk, a flat, narrow street between old chawl buildings, with water drums, gas cylinders, fruit carts, black-and-yellow kerbs and open gutters.
-- **Cheeky Bambaiya commentary:** the neighbours shout lines like *"Abey, gir gaya!"* and *"Theek se chala na, gadhe!"*, shown in a speech bubble with an English translation, and spoken by the browser's own voice when sound is on.
+- **Cheeky Bambaiya commentary:** the neighbours shout lines like *"Abey, gir gaya!"* and *"Theek se chala na, gadhe!"*, shown in a speech bubble with an English translation. Recorded voices can be added for any line.
 
 - **Three tires to choose from:** a light cycle tire (the default), a scooter tire and a heavy car tire. Each handles differently and keeps its own best score in each world.
 - **No build step.** Plain HTML, CSS and JavaScript files: `index.html`, one stylesheet and ten small scripts. Open it straight from disk or host it anywhere static.
@@ -208,7 +208,7 @@ All sounds are made in the browser with the Web Audio API; there are no audio fi
 
 - **Sound is on by default.** Turn it off with the speaker button at the top right of the game or the `M` key. Your choice is saved in `localStorage` under `blr-sound`.
 - Browsers only allow sound after you click, tap or press a key. The game creates no audio until then, so there's no blocked-audio warning, and the first moo you can hear comes after you've started playing.
-- With sound off, no audio is created or played, and no voice lines are spoken (their bubbles still show).
+- With sound off, no audio is created or played, and no voice clips play (their bubbles still show).
 
 ### Voice lines
 
@@ -226,10 +226,10 @@ Unseen neighbours comment on your rolling in cheeky Bambaiya, Mumbai's street Hi
 | A cow starts to cross (half the time) | *Arre, gaay! Side se le!* (Oi, a cow! Go round it!) |
 | New best | *Apun ka naya record!* (A new record for us!) · *Tu toh hero nikla, re!* |
 
-- **Speech uses the browser's built-in text-to-speech** (`speechSynthesis`); there are no recordings. With sound on, the game uses a **Hindi voice** if one is installed and gives it the Devanagari text, which sounds the most natural. Otherwise it uses an **Indian-English voice** with the romanised text. With neither, nothing is spoken and you get the bubbles only.
-  - Chrome on desktop and Android usually has "Google हिन्दी". macOS and iOS have Lekha (Hindi) and Rishi or Veena (Indian English), which you may need to download in the system's spoken-content settings. Windows has Hindi voices under Settings → Time & language → Speech.
-- Lines are at least 2.2 s apart, so they never pile up. Crash and new-best lines always play; the new-best line waits for the crash line to finish.
-- Speech only starts after your first click, tap or key press, like other sounds, and stops at once when you turn sound off.
+- **Recorded voices (optional).** Right now the lines are bubbles only. Each line can have a recorded clip, `audio/voice/<moment>-<n>.mp3`, which plays with its bubble when sound is on. [`docs/VOICE-LINES.md`](docs/VOICE-LINES.md) is the recording script: every line with its file name, the Devanagari and the meaning, plus how to add the files. You can record just a few lines; the rest stay silent.
+  - An earlier version spoke the lines with the browser's built-in text-to-speech. It sounded robotic and comical, and most Hindi voices are a flat female voice, so it was removed.
+- Lines are at least 2.2 s apart, so they never pile up. Crash and new-best lines always show; the new-best clip waits for the crash clip to finish.
+- Clips only play after your first click, tap or key press, like other sounds, and stop at once when you turn sound off.
 
 ### Steering
 
@@ -290,7 +290,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 
 ### itch.io (good for playtesting)
 
-1. Zip the game with its folders, from the repository root: `zip -r back-lane-roller.zip index.html css js`. `index.html` must be at the top level of the zip.
+1. Zip the game with its folders, from the repository root: `zip -r back-lane-roller.zip index.html css js` (add `audio` once there are voice recordings). `index.html` must be at the top level of the zip.
 2. On itch.io, create a new project and set **Kind of project** to **HTML**.
 3. Upload the zip and tick **This file will be played in the browser**.
 4. Set the embed size to about **1000 × 900**, or turn on **Mobile friendly**.
@@ -317,10 +317,11 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 │   ├── tire.js       The three tire models, stick, tip and hand
 │   ├── hazards.js    Obstacles, cows and crossing signs
 │   ├── audio.js      Synthesized sounds and the sound toggle
-│   ├── voice.js      Bambaiya voice lines: speech bubble and text-to-speech
+│   ├── voice.js      Bambaiya voice lines: speech bubble and optional recorded clips
 │   └── game.js       State, pushes and scoring, input, main loop, HUD, start-up
 ├── docs/
-│   └── DESIGN.md     The design system: colour, type, components, sound, motion
+│   ├── DESIGN.md     The design system: colour, type, components, sound, motion
+│   └── VOICE-LINES.md  Recording script for the voice lines, with file names
 ├── README.md         This file
 ├── .gitignore        Files kept out of git (OS files, editor folders, builds, zips, env files)
 └── .nojekyll         Tells GitHub Pages not to run Jekyll
@@ -396,8 +397,8 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 
 **`js/voice.js`:**
 - `LINES` holds the voice lines by moment (`start`, `perfect`, `early`, `slow`, `hit`, `topple`, `gutter`, `ditch`, `cow`, `best`), each as romanised text, Devanagari and English.
-- `pickVoices()` finds a Hindi voice (`vHi`) and an Indian-English voice (`vIn`), and runs again when the browser's voice list loads.
-- `say(kind, force, cut, delay)` picks a line (never the same one twice in a row), shows the bubble, and speaks it when sound is on. Lines are at least 2.2 s apart unless `force` is set; `cut` stops a line still being spoken. `hush()` stops speech and hides the bubble.
+- `CLIPS` lists the lines that have a recording in `audio/voice/` (none yet). `playClip()` plays one when sound is on, either cutting off or queueing behind a clip still playing; `stopVoice()` stops it.
+- `say(kind, force, cut, delay)` picks a line (never the same one twice in a row), shows the bubble, and plays its clip if there is one. Lines are at least 2.2 s apart unless `force` is set; `cut` stops a clip still playing. `hush()` stops the clip and hides the bubble.
 
 **`js/game.js`:**
 - **Dust puffs:** a pool of 26 small particles.
@@ -454,7 +455,7 @@ The main values to change. **File** is the file under `js/`; **Where** is the fu
 | Gully buildings | gully.js | `FAC`, `placeBlock()` | 12 facades, 10 with shop boards; 6.5–9 m wide; 22% chance of a 1.4 m gap; awning 55%, tank 50%, dish 35% |
 | Wires and kites | gully.js | `placeWire()` | every 9–19 m, 7.6–9.2 m high; kite on 40% |
 | Voice line gap | voice.js | `say()` | at least `2.2` s; bubble shows `2.6` s |
-| Voice speed and pitch | voice.js | `say()` | rate `1.08`, pitch `1.15` |
+| Recorded lines | voice.js | `CLIPS` | none; see [`docs/VOICE-LINES.md`](docs/VOICE-LINES.md) |
 | When lines play | game.js | `say(...)` calls | too early 30%; Perfect at streak 3, 6 and every 10; Push! at most every 5 s; cow 50% |
 | Camera field of view | game.js | `ResizeObserver` | 60°, or 72° when taller than wide |
 
@@ -478,13 +479,13 @@ The game and its page share one small design system, the **Lane kit**. It is sho
 - Touch targets are at least 48 px, and the touch keys are 64 px tall.
 - Under `prefers-reduced-motion`, the interface animations (card rise, gauge bob, timing pop-up movement) turn off. The 3D scene still moves, since movement is the game.
 - Timing ratings are announced through an `aria-live` region, and voice lines through a `status` region, but the game itself relies on sight, and there is no audio or screen-reader play mode.
-- Every spoken line is also shown as text with an English translation, so nothing depends on hearing.
+- Every line is shown as text with an English translation, so nothing depends on hearing.
 - Holding Push is a lower-skill way to keep rolling for players who find timing hard.
 
 ## Known limitations
 
 - No music, and there's no volume slider: sound is simply on or off. Voice lines can't be turned off separately from other sounds.
-- Voice lines use whatever text-to-speech voices the device has, so they sound different on each device, and not at all where no Hindi or Indian-English voice is installed. Synthetic voices also miss some of the street attitude.
+- Voice lines are silent text bubbles until someone records them (see [`docs/VOICE-LINES.md`](docs/VOICE-LINES.md)).
 - Sound starts only after your first click, tap or key press, as browsers require.
 - Best score is stored only in each browser; there is no online leaderboard.
 - Needs network access on first load for three.js and the fonts.
@@ -524,6 +525,6 @@ Before sharing a new version, check:
 - [ ] Gully obstacles (crate, puddle, drum, gas cylinder, fruit cart) each end the run with their own message (puddles only slow you), and steering off the street gives "Rolled into the gutter".
 - [ ] Each world keeps its own Best per tire; the end card reads "Best with the cycle tire in the gully".
 - [ ] Voice bubbles appear at the start of a run, on Perfect streaks, on crashes and on a new best, with an English line under each, whether sound is on or off. While the end card is open on narrower screens, the bubble shows at the top instead.
-- [ ] With sound on and a Hindi or Indian-English voice installed, the lines are spoken; turning sound off stops speech at once.
+- [ ] No computer voice speaks, and no `audio/voice/` files are requested while `CLIPS` is empty. Once clips are added: they play with their bubbles when sound is on, the new-best clip waits for the crash clip, and turning sound off stops a clip at once.
 - [ ] Holding or tapping Space during the crash animation doesn't skip the end card, and the best score is still saved.
 - [ ] Light and dark system themes both read well.

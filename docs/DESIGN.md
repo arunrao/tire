@@ -135,7 +135,7 @@ Sound follows the same toy idea as the visuals: simple, warm, wooden.
 - Each moment has 2 to 5 lines, and the same line never plays twice in a row.
 - At most one line every 2.2 s, and only at moments that matter: the start, Perfect streaks, mistakes, crashes and a new best.
 - Every line is readable: the bubble always shows it with an English gloss, so the joke lands without sound and for non-Hindi speakers.
-- Spoken lines use the device's text-to-speech, Hindi (in Devanagari) first, then Indian English (romanised), slightly fast and a little high (rate 1.08, pitch 1.15) for a chatty tone.
+- Spoken lines must be **real recordings** (see [`VOICE-LINES.md`](VOICE-LINES.md)): an unseen neighbour, loud and quick, grinning rather than angry. Browser text-to-speech was tried and dropped: it sounded robotic and comical and couldn't do the attitude. Better a silent bubble than a robot.
 
 ## 3D style
 
