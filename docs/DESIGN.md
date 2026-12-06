@@ -17,7 +17,7 @@ An old childhood pastime, rolling a hoop down a lane with a stick, rebuilt as a 
 | Mud | `#5a3a22` | Ditches. **Always means danger.** |
 | Rubber | `#2b2826` | The tire, every outline, ink on light surfaces |
 | Ember | `#ee5a36` | Push button, warnings, "Too early", the ×3 badge, the stick's grip |
-| Hay | `#f2c94c` | Hay bales, the best-score chip, "Perfect", the glowing stick tip, the Push button's ready ring, the crossing sign |
+| Hay | `#f2c94c` | Hay bales, the speed bar when running downhill above top speed, the best-score chip, "Perfect", the glowing stick tip, the Push button's ready ring, the crossing sign |
 
 The 3D scene uses slightly deeper, lit versions of these colours (for example lane dust `#d9a96c`, ditch mud `#4a2f1b`) so they read correctly under the warm sun and fog.
 
@@ -65,6 +65,8 @@ Both load from Google Fonts with system fallbacks (`Arial Rounded MT Bold`, `sys
 - **Multiplier badge:** a small round badge inside the Score chip in Lilita One: plain for ×1, Meadow for ×2, Ember for ×3.
 - **Timing pop-up:** Lilita One at 24–34 px with a Rubber outline, just above the tire. "Perfect ×N" in Hay, "Good" in card colour, "Too early" in Ember. It pops in, rises and fades over 0.7 s.
 - **Push ready ring:** during the Perfect window the Push key lightens and gains a 4 px Hay ring, matching the glowing stick tip.
+- **Speed gauge labels:** "Speed" normally, "Uphill" or "Downhill" on slopes, "Push!" (Ember, bobbing) when too slow. Above top speed on a descent the fill turns Hay.
+- **Sound button:** a 40 px round chip button (34 px on phones) at the HUD's right end, with a speaker icon showing waves when on and a cross when off. It uses `aria-pressed` and toggles with `M`.
 - **Moo bubble:** a card-colour speech bubble with a Rubber outline and tail, pinned above a cow as it starts to cross.
 - **Result card:** card-colour fill, 3 px outline, 6 px press shadow, rises in over 240 ms.
 
@@ -81,10 +83,20 @@ Both load from Google Fonts with system fallbacks (`Arial Rounded MT Bold`, `sys
 | Crossing sign | Hay diamond with a Rubber rim and a cow silhouette on a post | Warns of cows 26 m ahead |
 | Ditch | Dark mud trench on both sides | Ends the run |
 
+## Sound
+
+Sound follows the same toy idea as the visuals: simple, warm, wooden.
+
+- **Moo:** a low, rising-then-falling sawtooth voice (about 100 → 136 → 90 Hz) through a filter that opens and closes like a mouth, with gentle vibrato. It always arrives together with the "Moo!" bubble, so you can see and hear the same warning.
+- **Push tock:** a short wooden knock. A Perfect adds a small chime whose pitch rises with the streak, so a good rhythm sounds like it's climbing. Too early is a dull clunk.
+- **Crash thud:** a soft low thump, not harsh.
+- Everything is synthesized, quiet by default (master gain 0.7), and silent until the first interaction.
+
 ## 3D style
 
 - Low-poly, flat-shaded shapes (`MeshPhongMaterial` with `flatShading`), with one warm sun from ahead-left casting soft shadows toward the camera.
 - The ground uses vertex colours with slight random variation, so the lane and grass look hand-painted rather than flat.
+- Rolling hills lift the lane and its neighbouring fields together; the far fields flatten out into the horizon.
 - Fog in Haze colour fades the distance; hills and the sun disc are a backdrop that moves with the camera.
 - Small dust puffs trail behind the tire at speed and burst on pushes and crashes.
 

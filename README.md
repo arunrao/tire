@@ -1,6 +1,6 @@
 # Back Lane Roller
 
-A small 3D browser game about the old pastime of rolling a hoop with a stick, retold with a worn tire on a dusty country lane at sunset. Push the tire in rhythm to keep it upright and build speed, steer around rocks, hay bales, crates, logs and crossing cows, and stay out of the muddy ditches on either side. Faster rolling multiplies your score.
+A small 3D browser game about the old pastime of rolling a hoop with a stick, retold with a worn tire on a dusty country lane at sunset. Push the tire in rhythm to keep it upright and build speed, power up the hills and fly down them, steer around rocks, hay bales, crates, logs and crossing cows, and stay out of the muddy ditches on either side. Faster rolling multiplies your score.
 
 - **Single file.** The whole game is `index.html`: HTML, CSS and JavaScript, with no build step.
 - **Built with [three.js](https://threejs.org/) r128**, loaded from a CDN.
@@ -15,7 +15,9 @@ A small 3D browser game about the old pastime of rolling a hoop with a stick, re
 - [Game rules in detail](#game-rules-in-detail)
   - [Timed pushes](#timed-pushes)
   - [Score and multiplier](#score-and-multiplier)
+  - [Hills](#hills)
   - [Cows](#cows)
+  - [Sound](#sound)
 - [Running locally](#running-locally)
 - [Deploying](#deploying)
 - [Project structure](#project-structure)
@@ -45,6 +47,7 @@ https://arunrao.github.io/tire/
 | Push the tire | `Space`, `↑` or `W`. Time each press for a **Perfect**; hold for slow, steady pushes | **Push** button (same timing; hold for steady pushes), or tap the game view |
 | Steer left | `←` or `A` | **‹** button (hold) |
 | Steer right | `→` or `D` | **›** button (hold) |
+| Sound on/off | `M` | Speaker button at the top right of the game |
 
 **Goal:** score as many points as you can. Your score and current multiplier (×1, ×2 or ×3) are at the top left, and your best score is in the yellow chip next to it. The end-of-run card also shows how far you rolled, your perfect pushes and your best streak.
 
@@ -53,8 +56,9 @@ https://arunrao.github.io/tire/
 - **Push in rhythm.** After each push the stick swings back and returns to the tire. Push just as it lands, when the stick's tip glows yellow and the Push button gets a yellow ring, for a **Perfect**. Pressing too soon knocks the tire and costs speed, so mashing doesn't work.
 - Holding Push gives slow, steady pushes. That's enough to keep rolling, but only timed pushes get you to ×3.
 - The tire slows down on its own. When the speed bar turns red and reads **Push!**, push right away.
+- **Hills:** going uphill drains speed fast, so push in rhythm before and during the climb. Downhill you speed up on your own, even past your normal top speed (the gauge turns yellow), which means a bigger multiplier and less time to react. Holding Push alone won't get you over the bigger hills.
 - The faster you go, the more sharply you can steer, but obstacles arrive sooner.
-- A yellow cattle-crossing sign means cows ahead. Watch for the **Moo!** bubble: that cow is about to cross. Speed up to pass in front of it or ease off to let it cross, but don't slow down so much that the tire falls.
+- A yellow cattle-crossing sign means cows ahead. Watch for the **Moo!** bubble, and listen for the moo when sound is on: that cow is about to cross. Speed up to pass in front of it or ease off to let it cross, but don't slow down so much that the tire falls.
 - The lane curves and slowly narrows the further you go. Look ahead and keep to the middle.
 - Puddles don't end your run, but they slow you down sharply, so push again afterwards.
 
@@ -96,7 +100,7 @@ Each push restarts the stick's swing. The stick pulls back for 0.18 s and return
 | over 0.95 s | Plain push (no label) | +2.2 m/s | Reset |
 | Holding Push | Steady push, repeats every 0.9 s | +1.0 m/s | Reset |
 
-Holding Push levels off around 9–10 m/s (×2). Only timed pushes reach ×3. Speed never goes above the current top speed.
+On the flat, holding Push levels off around 9–10 m/s (×2), and it isn't enough to climb the bigger hills. Only timed pushes reach ×3 on the flat. Pushes never take you above the current top speed; only rolling downhill can (see [Hills](#hills)).
 
 ### Score and multiplier
 
@@ -111,6 +115,17 @@ Holding Push levels off around 9–10 m/s (×2). Only timed pushes reach ×3. Sp
 - Each Perfect also adds a bonus of `5 × streak × multiplier` points. The streak counts up to 10 for bonus purposes and is shown as "Perfect ×N".
 - Scores are whole points, shown with thousands separators.
 
+### Hills
+
+- The lane is flat for the first **60 m**. Hills then grow smoothly until they reach full size at **400 m**.
+- The height profile is two sine waves: one about 295 m long and up to 4.6 m tall, the other about 145 m long and up to 2.8 m tall. Together they make crests up to about **7 m** high and slopes up to about **10%**.
+- The ground, ditches, verges, fence, trees, obstacles, cows, signs, dust, the stick and the camera all follow the height. The fields either side rise to 60% of the lane's height, so the lane runs over broad swells rather than ridges.
+- **Physics:** every frame, speed changes by `−25 × slope` m/s². That's about **2.5 m/s²** on the steepest grades: uphill takes it away, downhill adds it.
+  - Uphill, a steep grade plus rolling friction costs over **3 m/s every second**. Only Perfect and Good pushes keep you going.
+  - Downhill can carry you up to **5 m/s past the current top speed**. The speed gauge then turns hay yellow, and the multiplier stays at ×3.
+- The speed gauge's label reads **Uphill** or **Downhill** on slopes steeper than 3.5% ("Push!" takes priority when you're too slow).
+- Crests hide what's beyond them for a moment, so expect obstacles to appear suddenly as you crest a hill.
+
 ### Cows
 
 - From 110 m, each obstacle slot has a **16%** chance of being a cow crossing instead.
@@ -121,6 +136,20 @@ Holding Push levels off around 9–10 m/s (×2). Only timed pushes reach ×3. Sp
 - About **30%** of cows stop in the middle of the lane to chew for **1.6 s** before carrying on. There is always room to pass on either side.
 - After **600 m**, 30% of crossings bring a second cow 4.5 m behind the first, which starts later.
 - Hitting a cow anywhere, grazing or crossing, ends the run.
+
+### Sound
+
+All sounds are made in the browser with the Web Audio API; there are no audio files.
+
+| Sound | When |
+|---|---|
+| **Moo** | Plays at the moment a cow's "Moo!" bubble appears, once per cow. It's panned toward the cow's side of the screen and quieter for cows further away. |
+| Push tock | Every push. Perfect pushes are brighter, with a chime that rises as your streak grows; Good is mid; Too early is a dull clunk; held pushes are soft. |
+| Crash thud | When the run ends in a crash, topple or ditch. |
+
+- **Sound is on by default.** Turn it off with the speaker button at the top right of the game or the `M` key. Your choice is saved in `localStorage` under `blr-sound`.
+- Browsers only allow sound after you click, tap or press a key. The game creates no audio until then, so there's no blocked-audio warning, and the first moo you can hear comes after you've started playing.
+- With sound off, no audio is created or played.
 
 ### Steering
 
@@ -206,22 +235,23 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 Everything lives in `index.html`, in this order:
 
 1. **`<style>`** opens with a short design brief comment, then the design tokens in `:root` (colours, radii, the press shadow and font stacks), then the page, HUD, overlay card, buttons, touch pad and design-kit styles. It includes light and dark themes via `light-dark()` and `data-theme`, and a phone layout below 600 px.
-2. **Markup:** header, the game "stage" (canvas, HUD with score and multiplier, the timing pop-up `#pop`, the cow bubble `#moo`, overlay card), the touch pad, a keyboard hint, and the **Lane kit** section documenting the design system.
+2. **Markup:** header, the game "stage" (canvas, HUD with score and multiplier, speed gauge and sound button `#snd`, the timing pop-up `#pop`, the cow bubble `#moo`, overlay card), the touch pad, a keyboard hint, and the **Lane kit** section documenting the design system.
 3. **three.js** is loaded from cdnjs (r128).
 4. **Game script**, wrapped in a block `{ … }` so nothing leaks to the global scope:
    - **Design kit content:** arrays (`SW`, `PC`, `TK`, `MO`) rendered into the Lane kit section.
    - **Scene setup:** renderer with soft shadows, warm fog, a gradient sky texture, hemisphere light plus a low sun, and a backdrop of hills and a sun disc that follows the camera.
-   - **The lane:** `cx(s)` gives the lane's centre and `hw(s)` its half-width at distance `s`. The ground is 6 recycled strips (`chunks`), each 40 m long with a 17-point cross-section: meadow, ditch, verge, wheel ruts and the grassy crown, with vertex colours.
+   - **The lane:** `cx(s)` gives the lane's centre, `hw(s)` its half-width and `elev(s)` its height at distance `s`; `slope(s)` is the rise per metre and `groundY(s, offset)` the ground height to one side. The ground is 6 recycled strips (`chunks`), each 40 m long with a 19-point cross-section: distant field, meadow, ditch, verge, wheel ruts and the grassy crown, with vertex colours. Each point follows the lane's height, 60% of it, or a fixed height, so the lane sits on broad swells.
    - **Scenery:** 44 pooled trees (round and poplar) and 70 fence posts with rails, moved ahead as you pass them.
    - **The tire:** three nested groups for heading, lean and spin. Its body is a torus with sidewall rings and 20 tread blocks.
    - **The stick and hand:** a cylinder drawn from the hand to the back of the tire each frame, which lunges forward on a push.
    - **Obstacles:** shared geometry and materials per type (`OB`), created by `spawn()` and removed once behind the camera.
    - **Cows and signs:** `makeCow()` builds a low-poly cow (body, patches, head with muzzle, ears and horns, tail, four swinging legs). `spawnCows()` places a crossing sign and one or two cows. `updateCows()` moves each cow through `graze → walk → (stop) → walk → done`, animates legs, head and tail, follows the ditch's dip, and removes cows once passed. `cowHit()` gives each cow's collision box, which depends on whether it faces along or across the lane.
+   - **Sound:** `audio()` creates the Web Audio context only after a click or key press (`arm()`) and only when sound is on. `moo()` is two detuned sawtooth oscillators with a pitch glide, vibrato and a sweeping low-pass filter, panned in stereo. `tock()` makes the push sounds and `thud()` the crash, a burst of low-passed noise. `setSnd()` toggles sound and remembers the choice.
    - **Dust puffs:** a pool of 26 small particles.
    - **State:** `st` is `'title'` (attract mode with autopilot that also dodges cows), `'play'` or `'crash'`. `reset()`, `start()`, `push()`, `crash()` and `endCard()` move between states.
    - **Timing:** `since` is the time since the last push. `push(auto)` rates it against the window `PW` (0.48–0.68 s), updates `streak`, `perfects`, `topStreak` and `score`, and calls `pop()` to show the rating. The stick's swing, its glowing tip and the Push button's `ready` ring all follow `since`.
    - **Input:** keyboard map `KM`, hold-to-press touch buttons, and tap on the canvas to push.
-   - **Main loop (`frame`):** physics, score and multiplier, collisions (obstacles and cows), spawning, recycling, cows, camera, sun and shadow following, stick pose, the Moo bubble (a cow's position projected to the screen) and HUD updates.
+   - **Main loop (`frame`):** physics, score and multiplier, collisions (obstacles and cows), spawning, recycling, cows, camera, sun and shadow following, stick pose, the Moo bubble (a cow's position projected to the screen, which also triggers that cow's moo) and HUD updates. Gravity on slopes is applied right after friction.
 5. **Hot reload hooks:** when running inside Claude's artifact viewer, the best score survives page updates through `window.claude.hot`. Elsewhere these calls do nothing.
 
 ## Tuning the game
@@ -236,11 +266,16 @@ The main values to change, all in `index.html`:
 | Push cooldown | `push()` | `0.12` s (tapped), `0.9` s (held) |
 | Multiplier thresholds | main loop, `mult=` | `8` and `13` m/s |
 | Perfect bonus | `push()` | `5 × min(streak, 10) × mult` |
+| Hill size and shape | `elev(s)` | flat to 60 m, full size by 400 m; sines of 2.3 m / 47 and 1.4 m / 23 |
+| Hill strength | `GRAV` | `25` m/s² per unit of slope |
+| Downhill speed allowance | main loop | `vmax() + 5` m/s |
 | Cow chance / start | `spawn()` | `16%` from `110` m |
 | Cow trigger distance | `addCow()` | `38–58` m |
 | Cow speed | `addCow()` | `1.45 + min(0.8, s/1500) + 0–0.35` m/s |
 | Cow stops mid-lane | `addCow()` | `30%` chance, `1.6` s |
 | Second cow | `spawnCows()` | `30%` after `600` m |
+| Moo volume | moo bubble code | `max(0.35, 1 − distance/80)` |
+| Master volume | `audio()` | `0.7` |
 | Top speed curve | `vmax()` | `min(23, 14 + s/120)` |
 | Friction | main loop, `play` branch | `0.75 + 0.035 × v` |
 | Topple threshold | main loop | under `1.3` m/s for `0.9` s |
@@ -277,7 +312,8 @@ The game and its page share one small design system, the **Lane kit**. It is sho
 
 ## Known limitations
 
-- No sound yet, so timing is visual only (stick tip, Push ring, pop-ups). Cows don't actually moo.
+- No music, and there's no volume slider: sound is simply on or off.
+- Sound starts only after your first click, tap or key press, as browsers require.
 - Best score is stored only in each browser; there is no online leaderboard.
 - Needs network access on first load for three.js and the fonts.
 - No pause button. Switching tabs pauses rendering, and the game picks up where it left off.
@@ -295,6 +331,12 @@ Before sharing a new version, check:
 - [ ] The multiplier badge shows ×1, ×2 (green) and ×3 (red) as speed rises, and the score climbs faster at higher multipliers.
 - [ ] A cattle-crossing sign appears before each cow; the cow turns and crosses with a "Moo!" bubble; some stop mid-lane.
 - [ ] Hitting a cow ends the run with "Ran into a cow".
+- [ ] With sound on, the moo plays as the "Moo!" bubble appears, from the cow's side; with sound off (button or `M`), there's no sound at all, and the choice survives a reload.
+- [ ] Push tocks, the Perfect chime and the crash thud play with sound on.
+- [ ] After about 200 m the lane climbs and dips; the gauge reads "Uphill" and "Downhill".
+- [ ] Climbs slow the tire noticeably unless you push in rhythm; holding Push alone stalls on a big hill.
+- [ ] Coasting downhill speeds the tire up, and it can pass top speed (yellow gauge).
+- [ ] Trees, fence, obstacles, cows and signs sit on the ground on hills, with none floating or buried.
 - [ ] Letting the tire slow down makes it topple, with the message "Ran out of push and toppled".
 - [ ] Each obstacle type ends the run with its own message, and puddles only slow the tire.
 - [ ] Steering off the lane drops the tire into the ditch.
