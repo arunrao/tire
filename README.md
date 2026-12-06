@@ -38,6 +38,7 @@ A small 3D browser game about the old pastime of rolling a hoop with a stick, re
 - [Accessibility](#accessibility)
 - [Known limitations](#known-limitations)
 - [Testing checklist](#testing-checklist)
+- [Credits](#credits)
 
 ---
 
@@ -620,3 +621,13 @@ Before sharing a new version, check:
 - [ ] No `audio/voice/` files are requested before the first tap; after it, the current world's clips load once with no 404s (53 for Mumbai and the country, 52 more from `manila/` on switching to Manila). Clips play with their bubbles when sound is on (drivers in the older voice), the new-best clip waits for the crash clip, and turning sound off stops a clip at once.
 - [ ] Holding or tapping Space during the crash animation doesn't skip the end card, and the best score is still saved.
 - [ ] Light and dark system themes both read well.
+
+## Credits
+
+- **Voices:** generated with [ElevenLabs](https://elevenlabs.io) text-to-speech (model `eleven_multilingual_v2`) on a paid plan, in December 2026, using these ElevenLabs Voice Library voices:
+  - Mumbai: *Bunty* for the commentary and *Raju* for the auto drivers;
+  - Manila: *Pocholo* for the commentary and *Alexander* for the jeepney and tricycle drivers.
+
+  ElevenLabs grants commercial rights to audio made on a paid plan, and those rights continue after the subscription ends, so no attribution is required. This credit is given anyway. Clips made later on ElevenLabs' free plan would need attribution, so note any here with their date.
+- **3D:** [three.js](https://threejs.org/) r128 (MIT licence), loaded from a CDN.
+- **Everything else** (models, scenery, sounds, lines and shop names) was made for this game. Shop and vehicle names are made up.
