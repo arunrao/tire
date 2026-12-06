@@ -72,6 +72,23 @@ The neighbours in Back Lane Roller shout these lines. The game shows each one as
 | `ditch-2.mp3` | Theek se chala na, gadhe! | ठीक से चला ना, गधे! | Roll it properly, you donkey! |
 | `ditch-3.mp3` | Waat lag gayi! | वाट लग गई! | Well, that’s wrecked! |
 
+## Fell into a big pothole (gully)
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `pothole-1.mp3` | Gaddhe mein gaya! | गड्ढे में गया! | Into the pothole! |
+| `pothole-2.mp3` | Gaddha nahi dikha kya, re? | गड्ढा नहीं दिखा क्या, रे? | Didn’t you see the pothole? |
+| `pothole-3.mp3` | Sarkari gaddha, bhidu! | सरकारी गड्ढा, भिडू! | A government pothole, pal! |
+| `pothole-4.mp3` | Pura tire andar! | पूरा टायर अंदर! | The whole tire went in! |
+
+## Went over a speed breaker fast (60% of the time)
+
+| File | Say | Devanagari | Meaning |
+|---|---|---|---|
+| `bump-1.mp3` | Uchhal gaya, re! | उछल गया, रे! | Up it flew! |
+| `bump-2.mp3` | Breaker dekh ke, bhai! | ब्रेकर देख के, भाई! | Watch the breaker, bro! |
+| `bump-3.mp3` | Arre arre, dheere! | अरे अरे, धीरे! | Whoa, whoa, slow down! |
+
 ## A cow starts to cross (half the time)
 
 | File | Say | Devanagari | Meaning |

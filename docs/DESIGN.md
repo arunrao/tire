@@ -118,6 +118,10 @@ The icons are drawn in Rubber and two metal greys only, so they read on both the
 | Gas cylinder | Red cylinder with a rounded shoulder and valve | Ends the run |
 | Fruit cart | Wooden handcart on two wheels, piled with yellow, orange, green and red fruit, across half the street | Ends the run |
 | Kerb and gutter | Hay-and-Rubber striped kerb, then a sunken Gutter-green drain | Ends the run |
+| Pebbles | A scatter of pale stones on the tarmac | Jolt and slow you |
+| Small pothole | A ragged black hole in a pale rim of broken tarmac, sometimes with muddy water | Jolts and slows you |
+| Big pothole | Twice the size, always wet, ringed with rubble, with a stick and a red rag stuck in it | Ends the run. The rag is the street's own warning, tall enough to see from 30 m |
+| Speed breaker | A low hump across the whole street in Hay and Rubber bands | Bounces and slows you |
 | Chawls | Three- and four-storey pastel buildings, with shop boards or shutters on the ground floor and laundry, grilles and AC boxes above; awnings, tanks and dishes vary | Scenery |
 | Wires and kites | Thin Rubber wires sagging across the street, with the odd kite stuck in them | Scenery |
 
@@ -165,6 +169,7 @@ Sound follows the same toy idea as the visuals: simple, warm, wooden.
 ## Don'ts
 
 - Don't use Mud or Gutter for anything that isn't dangerous.
+- Don't put a run-ending piece on the road without something tall or bright that marks it from a distance; flat pieces are hard to see from the low camera.
 - Don't use real shop names, brands or logos on the gully boards; keep them made up and generic.
 - Don't let a voice line play without its text and translation, or cover the card with it.
 - Don't use soft, blurred shadows; the toy look depends on hard edges.

@@ -1,6 +1,7 @@
 /* Back Lane Roller · hazards.js
    Obstacles and spawn(): rock, bale, crate, log and puddle in the country; crate, puddle, water drum,
-   gas cylinder and handcart in the gully. Cows, crossing signs and updateCows() (country only).
+   gas cylinder, handcart and big pothole in the gully, plus the road surface there: pebbles, small potholes
+   and speed breakers, which jolt or slow the tire (soft pieces; game.js rough() handles them). Cows, crossing signs and updateCows() (country only).
    Uses: scene.js, world.js (WID says which world). */
 /* ---------- obstacles ---------- */
 const OB={rock:{g:new T.DodecahedronGeometry(.72,0),m:ph(C.stone),hx:.62,hz:.62,y:.38,crash:'Clipped a rock'},
@@ -18,16 +19,43 @@ cart:{make:()=>{const g=new T.Group(),wd=ph(0x9a6a3a),add=(geo,m,x,y,z,rx=0)=>{c
  add(new T.CylinderGeometry(.04,.04,.75,6),wd,-1.1,.38,.45);add(new T.CylinderGeometry(.04,.04,.75,6),wd,-1.1,.38,-.45);
  const fruit=[ph(0xf2c94c),ph(0xee8a2a),ph(0x6aa83a),ph(0xd8402f)],fg=new T.IcosahedronGeometry(.13,0);
  for(let i=0;i<34;i++){const fx=-1.05+(i%9)*.26,fz=-.4+((i/9|0)%4)*.27;add(fg,fruit[(i*7+(i/9|0))%4],fx,.92+(i>=27?.18:0)+((i*13)%5)*.012,fz);}
- return g;},hx:1.25,hz:.62,y:0,crash:'Ran into a fruit cart'}};
+ return g;},hx:1.25,hz:.62,y:0,crash:'Ran into a fruit cart'},
+/* gully road surface. soft pieces don't end the run: game.js rough() jolts or slows the tire instead */
+pebbles:{make:()=>{const g=new T.Group();for(let i=0;i<18;i++){const r=.07+Math.random()*.07,m=new T.Mesh(pebG,pebM[i%3]);m.scale.setScalar(r);
+  m.position.set((Math.random()-.5)*1.3,r*.5,(Math.random()-.5)*2.2);m.rotation.set(Math.random()*3,Math.random()*3,0);m.castShadow=true;g.add(m);}return g;},hx:.65,hz:1.1,y:0,soft:'pebbles'},
+pothole:{make:()=>hole(.5+Math.random()*.12,Math.random()<.4,false),hx:.48,hz:.48,y:.012,soft:'pothole'},
+bigpothole:{make:()=>hole(1.1,true,true),hx:.8,hz:.78,y:.012,crash:'Fell into a pothole',sink:-.32},
+breaker:{make:s=>{const m=new T.Mesh(brkG,brkM);m.scale.x=2*hw(s)+1.7;return m;},hx:9,hz:.45,y:0,soft:'breaker'}};
+const pebG=new T.IcosahedronGeometry(1,0),pebM=[ph(0xc9c0b0),ph(0xa8957f),ph(0xe0d6c4)];
+/* a pothole: a ragged dark hole in a rim of broken tarmac, sometimes holding murky water.
+   A big one has rubble round it and a stick with a red rag stuck in it, the street's own warning sign */
+const holeM=new T.MeshLambertMaterial({color:0x141210}),rimM=new T.MeshLambertMaterial({color:0xa39887}),
+ muckM=new T.MeshPhongMaterial({color:0x56604e,shininess:90}),rubM=ph(0xb3aa9c),ragM=ph(0xe23a2a,{side:T.DoubleSide,emissive:0x3a0800}),stickG=new T.CylinderGeometry(.035,.04,1.8,5),stickM=ph(0x6b4a2e),ragG=new T.PlaneGeometry(.6,.4);
+const ragged=(r,n,j)=>{const sh=new T.Shape();for(let i=0;i<n;i++){const a=i/n*Math.PI*2,q=r*(1-j/2+Math.random()*j);i?sh.lineTo(Math.cos(a)*q,Math.sin(a)*q):sh.moveTo(Math.cos(a)*q,Math.sin(a)*q);}
+ return new T.ShapeGeometry(sh).rotateX(-Math.PI/2);};
+function hole(r,wet,big){const g=new T.Group(),add=(geo,m,y)=>{const o=new T.Mesh(geo,m);o.position.y=y;o.receiveShadow=true;g.add(o);return o;};
+ add(ragged(r*1.4,11,.3),rimM,0);add(ragged(r,10,.35),holeM,.004);if(wet)add(ragged(r*.72,9,.3),muckM,.008);
+ if(big){for(let i=0;i<11;i++){const a=Math.random()*6.3,q=r*(1.15+Math.random()*.35),m=new T.Mesh(pebG,rubM);m.scale.set(.16+Math.random()*.12,.09+Math.random()*.07,.13+Math.random()*.12);
+   m.position.set(Math.cos(a)*q,.04,Math.sin(a)*q);m.rotation.y=a;m.castShadow=true;g.add(m);}
+  const st=new T.Mesh(stickG,stickM);st.position.set(.2,.78,-.1);st.rotation.z=-.15;st.castShadow=true;g.add(st);
+  const rag=new T.Mesh(ragG,ragM);rag.position.set(.08,1.5,-.1);rag.rotation.set(0,.4,-.2);g.add(rag);}
+ return g;}
+/* a speed breaker: a low hump across the whole street, painted in black and yellow bands */
+const brkG=new T.CylinderGeometry(.45,.45,1,18,1,true).rotateZ(Math.PI/2);brkG.scale(1,.3,1);
+const brkM=(()=>{const c=document.createElement('canvas');c.width=4;c.height=64;const x=c.getContext('2d');x.fillStyle='#f2c94c';x.fillRect(0,0,4,32);x.fillStyle='#2b2826';x.fillRect(0,32,4,32);
+ const tx=new T.CanvasTexture(c);tx.wrapT=T.RepeatWrapping;tx.repeat.set(1,9);return new T.MeshLambertMaterial({map:tx});})();
 let obs=[];
-function addOb(type,x,s){const d=OB[type],m=d.make?d.make():new T.Mesh(d.g,d.m);m.position.set(x,d.y+elev(s),-s);
+function addOb(type,x,s){const d=OB[type],m=d.make?d.make(s):new T.Mesh(d.g,d.m);m.position.set(x,d.y+elev(s),-s);
 if(type==='rock'){m.rotation.set(hash(s)*3,hash(s*2)*3,0);m.scale.set(1,.7,1);}
 if(type==='crate'||type==='cart')m.rotation.y=(hash(s)-.5)*(type==='cart'?.2:.5);
-m.castShadow=type!=='puddle';m.receiveShadow=true;m.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});scene.add(m);obs.push({type,x,s,m,d,hit:false});}
+if(type==='breaker'||d.soft==='pothole'||type==='bigpothole'||type==='pebbles')m.rotation.y=Math.atan2(-(cx(s+.5)-cx(s-.5)),1)+(type==='breaker'?0:hash(s)*6);
+m.castShadow=type!=='puddle'&&!d.soft&&type!=='bigpothole';m.receiveShadow=true;m.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});scene.add(m);obs.push({type,x,s,m,d,hit:false});}
 function spawn(at){const h=hw(at),c=cx(at),r=Math.random();
 if(WID==='gully'){
  if(at>240&&r<.2&&h>2.3){addOb('drum',c-h+.6,at);addOb('crate',c+h-.7,at);return;}
- const ty=at<160?['crate','puddle','drum','gas']:['crate','puddle','drum','gas','cart','drum'];const t=ty[Math.random()*ty.length|0];
+ if(at>80&&r>.88){addOb('breaker',c,at);return;}
+ if(Math.random()<.4)addOb('pebbles',c+(Math.random()*2-1)*Math.max(0,h-.9),at+6);
+ const ty=at<160?['crate','puddle','drum','gas','pothole','pothole']:['crate','puddle','drum','gas','cart','drum','pothole','pothole',...(at>200?['bigpothole','bigpothole']:[])];const t=ty[Math.random()*ty.length|0];
  if(t==='cart'){const sd=Math.random()<.5?-1:1;addOb('cart',c+sd*(h-1.2),at);return;}
  const room=Math.max(0,h-OB[t].hx-.25);addOb(t,c+(Math.random()*2-1)*room,at);return;}
 if(at>110&&Math.random()<.16){spawnCows(at);return;}

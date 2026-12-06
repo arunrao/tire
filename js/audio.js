@@ -1,5 +1,5 @@
 /* Back Lane Roller · audio.js
-   Sound, all synthesized with Web Audio: moo, push tocks, crash thud; the sound button and M key.
+   Sound, all synthesized with Web Audio: moo, push tocks, crash thud, rough-road bumps; the sound button and M key.
    Uses: $ (kit.js); streak (game.js) when a sound plays. */
 /* ---------- sound: all synthesized with Web Audio, nothing to download ---------- */
 let snd=true;try{snd=localStorage.getItem('blr-sound')!=='off'}catch(e){}
@@ -22,6 +22,12 @@ if(kind==='perfect'){const o2=a.createOscillator(),g2=a.createGain();o2.type='si
 function thud(){const a=audio();if(!a)return;const t=a.currentTime,n=Math.floor(a.sampleRate*.45),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);
 for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n)**2;
 const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=260;g.gain.value=.9;src.connect(f);f.connect(g);g.connect(master);src.start(t);}
+/* rough road: a rattle of clicks over pebbles, a hollow clunk in a pothole, a thump over a breaker */
+function bump(kind){const a=audio();if(!a)return;const t=a.currentTime,n=Math.floor(a.sampleRate*(kind==='pebbles'?.3:.22)),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);
+if(kind==='pebbles'){for(let k=0;k<9;k++){const at=Math.floor(Math.random()*(n-400));for(let i=0;i<300;i++)ch[at+i]+=(Math.random()*2-1)*(1-i/300)**3*.8;}}
+else for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n)**3;
+const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type=kind==='pebbles'?'bandpass':'lowpass';f.frequency.value=kind==='pebbles'?2600:kind==='pothole'?420:190;
+g.gain.value=kind==='pebbles'?.45:kind==='pothole'?.7:.9;src.connect(f);f.connect(g);g.connect(master);src.start(t);}
 function setSnd(on,user=true){snd=on;try{localStorage.setItem('blr-sound',on?'on':'off')}catch(e){}$('snd').setAttribute('aria-pressed',String(on));$('snd').setAttribute('aria-label',on?'Sound on':'Sound off');if(on&&user)arm();else if(!on){if(ac)ac.suspend().catch(()=>{});if(typeof stopVoice==='function')stopVoice();}}
 $('snd').addEventListener('click',e=>{e.stopPropagation();setSnd(!snd);});
 $('snd').addEventListener('pointerdown',e=>e.stopPropagation());

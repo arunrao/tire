@@ -16,9 +16,9 @@ try{for(const t of TIRES)for(const k of[t.id,'gully-'+t.id])bests[k]=+localStora
  const old=+localStorage.getItem('blr-best-score')||0;if(old){if(old>bests.car){bests.car=old;localStorage.setItem('blr-best-car',old);}localStorage.removeItem('blr-best-score');}}catch(e){for(const t of TIRES)for(const k of[t.id,'gully-'+t.id])bests[k]=bests[k]||0;}
 let best=0;
 let jolt=0,score=0,mult=1,since=9,streak=0,perfects=0,topStreak=0;
-let slowSay=0,st='title',s=0,x=0,v=6,steer=0,lean=0,yaw=0,base=0,lowT=0,wob=0,pushA=0,pushCd=0,next=45,crashT=0,why='',dir=1,puffT=0,shake=0;
+let hop=0,hopV=0,sink=0,slowSay=0,st='title',s=0,x=0,v=6,steer=0,lean=0,yaw=0,base=0,lowT=0,wob=0,pushA=0,pushCd=0,next=45,crashT=0,why='',dir=1,puffT=0,shake=0;
 const keys={l:false,r:false,p:false};
-function reset(){score=0;mult=1;since=9;streak=0;perfects=0;topStreak=0;herd.forEach(c=>scene.remove(c.g));herd=[];signs.forEach(g=>scene.remove(g));signs=[];$('moo').hidden=true;s=0;x=cx(0);v=st==='play'?7.5:6;steer=0;lean=0;yaw=0;base=0;lowT=0;crashT=0;next=st==='play'?40:30;pushA=0;
+function reset(){score=0;mult=1;since=9;streak=0;perfects=0;topStreak=0;herd.forEach(c=>scene.remove(c.g));herd=[];signs.forEach(g=>scene.remove(g));signs=[];$('moo').hidden=true;s=0;x=cx(0);v=st==='play'?7.5:6;steer=0;lean=0;yaw=0;base=0;lowT=0;crashT=0;next=st==='play'?40:30;pushA=0;hop=hopV=sink=0;
 obs.forEach(o=>scene.remove(o.m));obs=[];
 chunks.forEach((c,i)=>fill(c,(i-1)*LEN));trees.forEach((t,i)=>placeTree(t,-10+i*5.4+hash(i)*3));posts.forEach((p,i)=>placePost(p,-10+i*PS));gullyReset();}
 function vmax(){return Math.min(23,14+s/120)}
@@ -34,9 +34,15 @@ else{g=2.2;streak=0;}
 pushCd=auto?.9:.12;since=0;tock(snd_k);if(g>0)g*=tire.push;v=g>0?Math.max(v,Math.min(vmax(),v+g)):Math.max(0,v+g);pushA=1;puff(x,.15,-s+.5,3);
 const b=$('kp');b.classList.add('on');setTimeout(()=>keys.p||b.classList.remove('on'),130);}
 function start(){st='play';reset();jolt=0;slowSay=3;say('start',true);$('mult').className='mult';$('ov').hidden=true;cv.focus?.();}
+/* rough road in the gully: pebbles rattle the tire, small potholes jolt and slow it, speed breakers bounce it.
+   Each piece acts once. Jolts and losses scale with the tire's toughness (tire.jolt). */
+function rough(o){if(o.hit)return;o.hit=true;const sd=Math.random()<.5?-1:1;
+ if(o.d.soft==='pebbles'){jolt=sd*.16*tire.jolt;v=Math.max(0,v-.45*tire.jolt);hopV=Math.max(hopV,.6);bump('pebbles');puff(x,.1,-s,3);}
+ else if(o.d.soft==='pothole'){jolt=sd*.3*tire.jolt;v*=1-.2*tire.jolt;hop=-.14;hopV=2.2;shake=.12;bump('pothole');puff(x,.1,-s,4);}
+ else if(o.d.soft==='breaker'){const fast=v>9;hopV=fast?1.2+v*.07:.9;v*=fast?.7:.9;jolt=sd*(fast?.14:.05)*tire.jolt;shake=fast?.2:.06;bump('breaker');if(fast&&Math.random()<.6)say('bump');}}
 function crash(msg,ditch){if(st!=='play')return;st='crash';why=msg;crashT=0;dir=(x-cx(s))>=0||lean<0?-1:1;if(lean>.05)dir=1;
 if(ditch){dir=(x-cx(s))>0?-1:1;}shake=.35;thud();puff(x,.3,-s,8);
-say(ditch?(WID==='gully'?'gutter':'ditch'):/topple/.test(msg)?'topple':'hit',true);}
+say(ditch?(WID==='gully'?'gutter':'ditch'):/topple/.test(msg)?'topple':/pothole/.test(msg)?'pothole':'hit',true);}
 const fmt=n=>Math.floor(n).toLocaleString('en-US');
 function endCard(){const pts=Math.floor(score),nb=pts>best;if(nb){best=bests[bestKey()]=pts;try{localStorage.setItem('blr-best-'+bestKey(),best)}catch(e){}say('best',true,false);}
 $('ovT').textContent=nb?`New best: ${fmt(pts)}`:`Scored ${fmt(pts)}`;
@@ -93,25 +99,28 @@ if(st==='play'){
   if(v<tire.topV){lowT+=dt;if(lowT>.9)crash('Ran out of push and toppled');}else lowT=Math.max(0,lowT-dt);
   if(Math.abs(off)>h0+.62)crash(WORLDS[WID].ditch,true);
   for(const o of obs){if(Math.abs(o.s-s)<o.d.hz+.5&&Math.abs(o.x-x)<o.d.hx+tire.hit){
-    if(o.type==='puddle'){v=Math.max(0,v-v*2.2*tire.puddle*dt);if(!o.hit){o.hit=true;puff(x,.2,-s,4);}}
-    else{crash(o.d.crash);v=0;break;}}}
+    if(o.d.soft){rough(o);}
+    else if(o.type==='puddle'){v=Math.max(0,v-v*2.2*tire.puddle*dt);if(!o.hit){o.hit=true;puff(x,.2,-s,4);}}
+    else{if(o.d.sink)sink=o.d.sink;crash(o.d.crash);v=0;break;}}}
   for(const o of herd){const[hx,hz]=cowHit(o);if(Math.abs(o.s-s)<hz+.5&&Math.abs(o.x-x)<hx+tire.hit){crash('Ran into a cow');v=0;break;}}
   while(s+125>next){spawn(next);const g=Math.max(9,(13+Math.random()*13)*(1-Math.min(.45,s/3500)));next+=g;}
 }else if(st==='title'){
   let tgt=cx(s+5);for(const o of herd){const d=o.s-s;if(d>0&&d<18&&o.mode!=='graze'&&o.mode!=='done'&&Math.abs(o.x-tgt)<2.2){tgt=o.x+(o.x>o.c?-1:1)*2.2;break;}}
-  for(const o of obs){const d=o.s-s;if(d>0&&d<16&&o.type!=='puddle'&&Math.abs(o.x-tgt)<o.d.hx+.9){tgt=o.x+(o.x>cx(o.s)?-1:1)*(o.d.hx+1.1);break;}}
+  for(const o of obs){const d=o.s-s;if(d>0&&d<16&&o.type!=='puddle'&&!o.d.soft&&Math.abs(o.x-tgt)<o.d.hx+.9){tgt=o.x+(o.x>cx(o.s)?-1:1)*(o.d.hx+1.1);break;}}
   const vx=Math.max(-4,Math.min(4,(tgt-x)*2));x+=vx*dt;s+=v*dt;steer=vx/4;lean+=(-steer*.2-lean)*Math.min(1,dt*5);yaw=Math.atan2(-vx,v)*.8;
   if(since>.58){since=0;pushA=1;}
   while(s+125>next){spawn(next);next+=16+Math.random()*12;}
 }else{
   crashT+=dt;v=Math.max(0,v-dt*8);s+=v*dt;
-  const ditch=Math.abs(off)>h0+.4;if(ditch)base+=(-.55-base)*Math.min(1,dt*5);
+  const ditch=Math.abs(off)>h0+.4;if(ditch)base+=(-.55-base)*Math.min(1,dt*5);else if(sink)base+=(sink-base)*Math.min(1,dt*6);
   lean+=(dir*1.42-lean)*Math.min(1,dt*(crashT<.25?2:5));
   if(crashT>1.1&&$('ov').hidden)endCard();
 }
 pushA=Math.max(0,pushA-dt*3.2);since+=dt;updateCows(dt);
 /* tire pose */
-const y=elev(s)+base+R*Math.cos(lean)+tire.half*Math.abs(Math.sin(lean));
+/* hop: the tire's bounce off breakers, pebbles and potholes; it lands, bounces once more if it fell fast, then settles */
+if(hop||hopV){hopV-=16*dt;hop+=hopV*dt;if(hop<=0&&hopV<0){hop=0;hopV=hopV<-1.4?-hopV*.3:0;}}
+const y=elev(s)+base+hop+R*Math.cos(lean)+tire.half*Math.abs(Math.sin(lean));
 yawG.position.set(x,y,-s);yawG.rotation.y=yaw;leanG.rotation.z=lean;spinG.rotation.x-=v*dt/R;
 puffT-=dt;if(v>5&&puffT<=0&&st!=='crash'){puffT=.09;puff(x,.08,-s+.45);}
 for(const p of puffs){if(p.t>1)continue;p.t+=dt*1.3;const k=p.t;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt*.5;p.m.scale.setScalar(.4+k*1.3);p.m.material.opacity=.45*(1-k);if(k>=1)p.m.visible=false;}
