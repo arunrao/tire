@@ -27,7 +27,7 @@ The second world, the **Mumbai gully**, is the same toy idea moved to a city str
 |---|---|---|
 | Tarmac | `#625e59` | The gully road |
 | Gutter | `#4b5537` | Open drains on both sides. **Always means danger**, like Mud |
-| Chawl pink | `#e9a7a0` | One of eight pastel walls (with mint, yellow, sky, lilac, orange, pale green and cream) |
+| Chawl pink | `#e9a7a0` | One of twelve pastel walls (with mint, yellow, sky, lilac, orange, pale green, cream, sea green, sand, lavender and terracotta) |
 | Tarpaulin | `#2f6fd0` | Shop awnings and water drums |
 
 Kerb stones alternate Hay and Rubber, the gas cylinder is red, and the dusk light is orange (sun `#ffb070`, fog `#e9b48a`) under a blue-to-peach sky.

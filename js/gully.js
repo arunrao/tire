@@ -12,7 +12,9 @@ const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16),f=c=>Math.max(0,Math.min
 /* wall, trim, floors, shop board colour and name ('' means a closed shutter) */
 const FAC=[['#e9a7a0','#2f6b73',3,'#d8402f','OM SAI KIRANA STORES'],['#9fd0c7','#7a3b2e',4,'#f2c94c','SHREE GANESH CHAI'],
 ['#e8d07a','#2b4f8a',3,'#2b6fd1','BOMBAY CYCLE REPAIR'],['#a9c4e8','#8a3b3b',4,'',''],['#d9b4e0','#3d5a2a',3,'#ee5a36','RAJU PAV BHAJI'],
-['#f0b77a','#264a73',4,'#2f8a5a','GUPTA GENERAL STORES'],['#c9d79a','#6b3a63',3,'',''],['#f2ead8','#a2452c',4,'#7a3fa0','MAHALAXMI XEROX']];
+['#f0b77a','#264a73',4,'#2f8a5a','GUPTA GENERAL STORES'],['#c9d79a','#6b3a63',3,'',''],['#f2ead8','#a2452c',4,'#7a3fa0','MAHALAKSHMI'],
+['#b8e0d2','#7a3b2e',3,'#d8402f','CHOTEY CYCLEWALA'],['#f7d6a0','#2b4f8a',4,'#2b2826','RAMBO'],['#cfc1e8','#2f6b73',3,'#2f8a5a','BADE BHAI'],
+['#e8b4a0','#3d5a2a',4,'#2b6fd1','GHANSHAAM']];
 const PX=64; /* canvas pixels per metre */
 function drawFacade(k){const[wall,trim,fl,board,name]=FAC[k],R=seeded(k*977+13),W=8*PX,F=3.2*PX,P=.6*PX,H=Math.round(P+fl*F);
 const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=W;a.height=b.height=H;
@@ -44,7 +46,7 @@ for(let f=0;f<fl;f++){const y0=P+f*F,ground=f===fl-1;
   const sh=name&&R()<.6;
   if(name){x.fillStyle=board;x.fillRect(16,y0+14,W-32,58);x.strokeStyle='#2b2826';x.lineWidth=4;x.strokeRect(16,y0+14,W-32,58);
    g.fillStyle=shade(board,-.35);g.fillRect(16,y0+14,W-32,58);
-   let fs=34;x.font=`900 ${fs}px "Arial Black",Impact,sans-serif`;while(x.measureText(name).width>W-60&&fs>16){fs-=2;x.font=`900 ${fs}px "Arial Black",Impact,sans-serif`;}
+   let fs=46;x.font=`900 ${fs}px "Arial Black",Impact,sans-serif`;while(x.measureText(name).width>W-60&&fs>16){fs-=2;x.font=`900 ${fs}px "Arial Black",Impact,sans-serif`;}
    x.textAlign='center';x.textBaseline='middle';x.fillStyle=board==='#f2c94c'?'#2b2826':'#fff6e4';x.fillText(name,W/2,y0+44);g.font=x.font;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#806040';g.fillText(name,W/2,y0+44);}
   const top=y0+(name?84:30),bot=H;
   if(sh||!name){x.fillStyle='#8d9096';x.fillRect(40,top,W-80,bot-top);x.fillStyle='#6e7177';for(let sy=top+6;sy<bot;sy+=10)x.fillRect(40,sy,W-80,3);

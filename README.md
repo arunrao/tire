@@ -359,7 +359,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 - **Scenery:** 44 pooled trees (round and poplar) and 70 fence posts with rails that follow the slope, moved ahead as you pass them.
 
 **`js/gully.js`:**
-- **Facades:** `drawFacade()` paints each of 8 building fronts (`FAC`) on a canvas: pastel wall, monsoon stains, windows with iron grilles (some lit), balconies with washing and plants, AC boxes, a drain pipe, and on the ground floor a shop board with an open shop or a rolling shutter (one has chalk cricket stumps). A second canvas holds just the lit parts and is used as the glow (`emissiveMap`), so windows and boards glow at dusk.
+- **Facades:** `drawFacade()` paints each of 12 building fronts (`FAC`) on a canvas: pastel wall, monsoon stains, windows with iron grilles (some lit), balconies with washing and plants, AC boxes, a drain pipe, and on the ground floor a shop board with an open shop or a rolling shutter (one has chalk cricket stumps). A second canvas holds just the lit parts and is used as the glow (`emissiveMap`), so windows and boards glow at dusk.
 - **Buildings:** 22 pooled blocks per side (`blocks`), each a box with the facade on the side facing the street, plus a tarpaulin awning, a water tank and a dish antenna that come and go. `placeBlock()` lines them up along the street with the odd narrow gap.
 - **Wires and kites:** 14 sagging wires strung across the street (`placeWire()`), some with a kite caught on them.
 - **Kerb stones:** two instanced meshes, yellow and black, re-laid every 2 m for 80 m ahead (`placeKerbs()`).
@@ -451,7 +451,7 @@ The main values to change. **File** is the file under `js/`; **Where** is the fu
 | Gully width | world.js | `hw(s)` | `max(1.9, 2.7 − s/2000) ± 0.2` |
 | Gully bends | world.js | `cx(s)` | sines of 2.4 m / 64 and 1.1 m / 27 |
 | Gully obstacle mix | hazards.js | `spawn()`, `WID==='gully'` branch | see [Obstacles](#obstacles) |
-| Gully buildings | gully.js | `FAC`, `placeBlock()` | 8 facades; 6.5–9 m wide; 22% chance of a 1.4 m gap; awning 55%, tank 50%, dish 35% |
+| Gully buildings | gully.js | `FAC`, `placeBlock()` | 12 facades, 10 with shop boards; 6.5–9 m wide; 22% chance of a 1.4 m gap; awning 55%, tank 50%, dish 35% |
 | Wires and kites | gully.js | `placeWire()` | every 9–19 m, 7.6–9.2 m high; kite on 40% |
 | Voice line gap | voice.js | `say()` | at least `2.2` s; bubble shows `2.6` s |
 | Voice speed and pitch | voice.js | `say()` | rate `1.08`, pitch `1.15` |
