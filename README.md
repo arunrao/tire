@@ -39,6 +39,7 @@ A small 3D browser game about the old pastime of rolling a hoop with a stick, re
 - [Known limitations](#known-limitations)
 - [Testing checklist](#testing-checklist)
 - [Credits](#credits)
+- [License](#license)
 
 ---
 
@@ -377,6 +378,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 │   ├── DESIGN.md     The design system: colour, type, components, sound, motion
 │   └── VOICE-LINES.md  Every voice line with its file name, and how to change one
 ├── README.md         This file
+├── LICENSE           MIT for the code; the voice clips are excluded
 ├── .gitignore        Files kept out of git (OS files, editor folders, builds, zips, env files)
 └── .nojekyll         Tells GitHub Pages not to run Jekyll
 ```
@@ -631,3 +633,11 @@ Before sharing a new version, check:
   ElevenLabs grants commercial rights to audio made on a paid plan, and those rights continue after the subscription ends, so no attribution is required. This credit is given anyway. Clips made later on ElevenLabs' free plan would need attribution, so note any here with their date.
 - **3D:** [three.js](https://threejs.org/) r128 (MIT licence), loaded from a CDN.
 - **Everything else** (models, scenery, sounds, lines and shop names) was made for this game. Shop and vehicle names are made up.
+
+## License
+
+The code, art, sounds and text of Back Lane Roller are released under the [MIT License](LICENSE): you may use, copy, change and share them, including commercially, as long as you keep the copyright notice.
+
+**Except the voice clips.** The MP3s in `audio/voice/` are not covered by the MIT License. They were generated with ElevenLabs using Voice Library voices, and are included only for use as part of this game; don't extract, reuse or redistribute them separately. A fork of the game that keeps them should keep this exception. To reuse the game with your own voices, replace the clips or empty `VOICED` in `js/voice.js` (the lines then show as bubbles only).
+
+three.js is © its authors under its own MIT License.
