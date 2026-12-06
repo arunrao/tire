@@ -56,14 +56,32 @@ h3{font-size:22px;margin-bottom:12px}
 .snd[aria-pressed=false] .w{display:none}
 .gauge.low{animation:nudge .5s ease-in-out infinite alternate}
 @keyframes nudge{to{transform:translateY(-3px)}}
-.ov{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding:70px 16px 16px;pointer-events:none}
+.ov{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding:64px 16px 16px;pointer-events:none}
 .ov[hidden]{display:none}
-.card{pointer-events:auto;max-width:400px;background:#fff6e4;color:var(--rubber);border:3px solid var(--rubber);border-radius:var(--r-m);padding:20px 22px;box-shadow:0 6px 0 var(--rubber);animation:rise .24s ease-out}
+.card{pointer-events:auto;max-width:470px;background:#fff6e4;color:var(--rubber);border:3px solid var(--rubber);border-radius:var(--r-m);padding:20px 22px;box-shadow:0 6px 0 var(--rubber);animation:rise .24s ease-out}
 .card h2{font-size:clamp(28px,4vw,36px)}
 .card p{margin:8px 0 14px;color:#5b4634}
 .card .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .card .stat{font-weight:800;color:#5b4634;font-size:14px}
 @keyframes rise{from{transform:translateY(12px);opacity:0}}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 6px}
+.tcard{position:relative;display:grid;justify-items:center;align-content:start;gap:2px;padding:8px 6px 9px;border:2px solid var(--rubber);border-radius:var(--r-s);background:#fff6e4;color:var(--rubber);box-shadow:0 3px 0 var(--rubber);text-align:center;cursor:pointer;transition:transform .12s,box-shadow .12s,background .12s}
+.tcard input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tcard svg{width:46px;height:46px}
+.tcard b{font-weight:800;font-size:14px;line-height:1.2}
+.tcard.sel{background:var(--hay);transform:translateY(2px);box-shadow:0 1px 0 var(--rubber)}
+.tcard:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+.tcard .bars{display:grid;grid-template-columns:auto auto;gap:2px 4px;align-items:center;margin-top:3px;font-size:13px;line-height:1.2;text-align:left}
+.pips{display:flex;gap:2px}
+.pips i{width:6px;height:6px;border-radius:2px;border:1.5px solid var(--rubber);background:transparent}
+.pips i.on{background:var(--rubber)}
+.tdesc{margin:0 0 12px!important;font-size:14px;line-height:1.4}
+@media(max-height:860px) and (min-width:601px){.tdesc{display:none}}
+.kitpick{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kitpick .tcard{cursor:default;padding:12px;justify-items:start;text-align:left}
+.kitpick .tcard p{margin:4px 0 0;font-size:14px;line-height:1.4;color:#5b4634}
+.wide{grid-column:1/-1}
+@media(min-width:1060px){.ov{justify-content:flex-start;padding-left:24px}.card{max-width:440px}}
 .btn{font:800 17px/1 var(--text);min-height:48px;padding:0 22px;border-radius:999px;border:3px solid var(--rubber);background:var(--ember);color:#fff;box-shadow:var(--press) var(--rubber);cursor:pointer;transition:transform .12s,box-shadow .12s}
 .btn:hover{filter:brightness(1.06)}
 .btn:active,.btn.on{transform:translateY(3px);box-shadow:0 1px 0 var(--rubber)}
@@ -98,5 +116,5 @@ kbd{font:800 13px var(--text);border:2px solid var(--line);border-bottom-width:3
 code{font-size:13px;overflow-wrap:anywhere}
 .boot{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--rubber)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.stage{height:clamp(340px,58svh,520px);border-width:4px}.hud{left:8px;right:8px;top:8px;gap:6px}.chip{font-size:12px;padding:3px 9px}.chip b{font-size:18px}.gauge{font-size:12px;padding:5px 9px}.snd{width:34px;height:34px}.ov{padding-top:52px}.gauge #glab{display:none}.card p{font-size:15px}.card{padding:16px}.hint{display:none}}
-@media(prefers-reduced-motion:reduce){.gauge.low,.card{animation:none}.pop.go{animation:none;opacity:1}}
+@media(max-width:600px){.stage{height:clamp(340px,58svh,520px);border-width:4px}.hud{left:8px;right:8px;top:8px;gap:6px}.chip{font-size:12px;padding:3px 9px}.chip b{font-size:18px}.gauge{font-size:12px;padding:5px 9px}.snd{width:34px;height:34px}.ov{padding-top:52px}.tcard .bars{display:none}.tcard svg{width:38px;height:38px}.tcard b{font-size:13px}.tdesc{display:none}.gauge .trk{width:44px}.card h2{font-size:26px}.card p{margin:6px 0 10px}.gauge #glab{display:none}.card p{font-size:15px}.card{padding:16px}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){.tcard{transition:none}.gauge.low,.card{animation:none}.pop.go{animation:none;opacity:1}}

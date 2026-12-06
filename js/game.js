@@ -1,14 +1,18 @@
 /* Back Lane Roller · game.js
    Dust puffs, game state, timed pushes and scoring, input, the main loop (physics, collisions,
-   camera, stick pose, Moo bubble, HUD) and start-up.
-   Uses: every file before it. */
+   camera, stick pose, Moo bubble, HUD), the tire picker, per-tire best scores and start-up.
+   Uses: every file before it. The chosen tire (tire, from tire.js) scales the physics. */
 /* ---------- dust puffs ---------- */
 const puffG=new T.IcosahedronGeometry(.16,0),puffs=[];
 for(let i=0;i<26;i++){const m=new T.Mesh(puffG,new T.MeshLambertMaterial({color:0xf0cf9a,transparent:true,opacity:0}));m.visible=false;scene.add(m);puffs.push({m,t:9});}
 let pi=0;const puff=(x,y,z,n=1)=>{for(let k=0;k<n;k++){const p=puffs[pi++%puffs.length];p.t=0;p.vx=(Math.random()-.5)*1.2;p.vy=.5+Math.random()*.6;p.m.position.set(x+(Math.random()-.5)*.3,y+elev(-z),z);p.m.visible=true;}};
 
 /* ---------- state ---------- */
-let best=0;try{best=+localStorage.getItem('blr-best-score')||0}catch(e){}
+/* best score per tire; a best from before tires existed came from the car tire, so it moves there */
+const bests={};
+try{for(const t of TIRES)bests[t.id]=+localStorage.getItem('blr-best-'+t.id)||0;
+ const old=+localStorage.getItem('blr-best-score')||0;if(old){if(old>bests.car){bests.car=old;localStorage.setItem('blr-best-car',old);}localStorage.removeItem('blr-best-score');}}catch(e){for(const t of TIRES)bests[t.id]=bests[t.id]||0;}
+let best=0;
 let jolt=0,score=0,mult=1,since=9,streak=0,perfects=0,topStreak=0;
 let st='title',s=0,x=0,v=6,steer=0,lean=0,yaw=0,base=0,lowT=0,wob=0,pushA=0,pushCd=0,next=45,crashT=0,why='',dir=1,puffT=0,shake=0;
 const keys={l:false,r:false,p:false};
@@ -16,26 +20,34 @@ function reset(){score=0;mult=1;since=9;streak=0;perfects=0;topStreak=0;herd.for
 obs.forEach(o=>scene.remove(o.m));obs=[];
 chunks.forEach((c,i)=>fill(c,(i-1)*LEN));trees.forEach((t,i)=>placeTree(t,-10+i*5.4+hash(i)*3));posts.forEach((p,i)=>placePost(p,-10+i*PS));}
 function vmax(){return Math.min(23,14+s/120)}
-const PW=[.48,.68];
 function pop(txt,cls){const e=$('pop');e.className='pop';void e.offsetWidth;e.textContent=txt;e.className='pop go '+cls;}
 function push(auto){if(st!=='play'||pushCd>0)return;
 let g;const t=since;
 let snd_k='plain';
 if(auto){g=1;streak=0;snd_k='auto';}
-else if(t<.34){g=-.4;streak=0;jolt=(Math.random()<.5?-1:1)*.22;pop('Too early','early');snd_k='early';}
-else if(t>=PW[0]&&t<=PW[1]){g=3.2;streak++;perfects++;topStreak=Math.max(topStreak,streak);score+=5*Math.min(streak,10)*mult;pop(streak>1?`Perfect ×${streak}`:'Perfect','perfect');snd_k='perfect';}
+else if(t<.34){g=-.4;streak=0;jolt=(Math.random()<.5?-1:1)*.22*tire.jolt;pop('Too early','early');snd_k='early';}
+else if(t>=tire.pw[0]&&t<=tire.pw[1]){g=3.2;streak++;perfects++;topStreak=Math.max(topStreak,streak);score+=5*Math.min(streak,10)*mult;pop(streak>1?`Perfect ×${streak}`:'Perfect','perfect');snd_k='perfect';}
 else if(t<.95){g=2.4;pop('Good','good');snd_k='good';}
 else{g=2.2;streak=0;}
-pushCd=auto?.9:.12;since=0;tock(snd_k);v=g>0?Math.max(v,Math.min(vmax(),v+g)):Math.max(0,v+g);pushA=1;puff(x,.15,-s+.5,3);
+pushCd=auto?.9:.12;since=0;tock(snd_k);if(g>0)g*=tire.push;v=g>0?Math.max(v,Math.min(vmax(),v+g)):Math.max(0,v+g);pushA=1;puff(x,.15,-s+.5,3);
 const b=$('kp');b.classList.add('on');setTimeout(()=>keys.p||b.classList.remove('on'),130);}
 function start(){st='play';reset();jolt=0;$('mult').className='mult';$('ov').hidden=true;cv.focus?.();}
 function crash(msg,ditch){if(st!=='play')return;st='crash';why=msg;crashT=0;dir=(x-cx(s))>=0||lean<0?-1:1;if(lean>.05)dir=1;
 if(ditch){dir=(x-cx(s))>0?-1:1;}shake=.35;thud();puff(x,.3,-s,8);}
 const fmt=n=>Math.floor(n).toLocaleString('en-US');
-function endCard(){const pts=Math.floor(score),nb=pts>best;if(nb){best=pts;try{localStorage.setItem('blr-best-score',best)}catch(e){}}
+function endCard(){const pts=Math.floor(score),nb=pts>best;if(nb){best=bests[tire.id]=pts;try{localStorage.setItem('blr-best-'+tire.id,best)}catch(e){}}
 $('ovT').textContent=nb?`New best: ${fmt(pts)}`:`Scored ${fmt(pts)}`;
 $('ovP').textContent=`${why}. Rolled ${fmt(s)} m with ${perfects?perfects:'no'} perfect push${perfects===1?'':'es'}${topStreak>1?`, best streak ×${topStreak}`:''}.`;
-$('ovS').textContent=`Best ${fmt(best)}`;$('go').textContent='Roll again';$('ov').hidden=false;}
+$('ovS').textContent=`Best with the ${tire.name.toLowerCase()}: ${fmt(best)}`;$('go').textContent='Roll again';$('ov').hidden=false;}
+
+/* ---------- tire picker (on the start and end cards) ---------- */
+$('pick').innerHTML=TIRES.map(t=>tireCard(t,true)).join('');
+function chooseTire(id,save=true){showTire(id);best=bests[tire.id]||0;
+for(const el of document.querySelectorAll('#pick .tcard')){const on=el.dataset.id===tire.id;el.classList.toggle('sel',on);el.querySelector('input').checked=on;}
+$('tdesc').textContent=tire.blurb;if(save)try{localStorage.setItem('blr-tire',tire.id)}catch(e){}
+if(st!=='play'&&!$('ov').hidden&&$('go').textContent==='Roll again')$('ovS').textContent=`Best with the ${tire.name.toLowerCase()}: ${fmt(best)}`;}
+$('pick').addEventListener('change',e=>{if(e.target.name==='tire')chooseTire(e.target.value);});
+addEventListener('keydown',e=>{const n=['Digit1','Digit2','Digit3'].indexOf(e.code);if(n>=0&&st!=='play'&&!(e.target.closest&&e.target.closest('.kit'))){chooseTire(TIRES[n].id);}});
 
 /* ---------- input ---------- */
 const hold=(el,k)=>{const on=e=>{e.preventDefault();keys[k]=true;el.classList.add('on');if(k==='p')push();},off=()=>{keys[k]=false;el.classList.remove('on');};
@@ -47,7 +59,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!(e.target.closest
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'p',ArrowUp:'p',KeyW:'p'};
 addEventListener('keydown',e=>{const k=KM[e.code];
 if(e.code==='Enter'&&st!=='play'){e.preventDefault();start();return;}
-if(!k)return;if(e.target.closest&&e.target.closest('.kit'))return;e.preventDefault();
+if(!k)return;if(e.target.closest&&e.target.closest('.kit,.pick'))return;e.preventDefault();
 if(k==='p'&&st!=='play'&&!e.repeat&&e.target===document.body){start();return;}
 if(k==='p'&&!keys.p)push();keys[k]=true;});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false;});
@@ -60,19 +72,19 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 const c0=cx(s),h0=hw(s),off=x-c0;
 if(st==='play'){
   pushCd-=dt;if(keys.p&&pushCd<=0&&since>.9)push(true);
-  v=Math.max(0,v-(.75+.035*v)*dt);
-  v=Math.max(0,Math.min(vmax()+5,v-GRAV*slope(s)*dt));
+  v=Math.max(0,v-(.75+.035*v)*tire.fric*dt);
+  v=Math.max(0,Math.min(vmax()+5,v-GRAV*tire.grav*slope(s)*dt));
   const want=(keys.r?1:0)-(keys.l?1:0);steer+=(want-steer)*Math.min(1,dt*9);
-  const vx=steer*(1.7+v*.3);x+=vx*dt;s+=v*dt;
+  const vx=steer*(1.7+v*.3)*tire.steer;x+=vx*dt;s+=v*dt;
   mult=v>=13?3:v>=8?2:1;score+=v*dt*mult;
-  const slow=Math.max(0,Math.min(1,(3.4-v)/3.4));wob+=dt*(3+v*.6);
+  const slow=Math.max(0,Math.min(1,(tire.slowV-v)/tire.slowV));wob+=dt*(3+v*.6);
   jolt*=Math.max(0,1-dt*5);lean+=((-steer*.22)+slow*.42*Math.sin(wob)+jolt-lean)*Math.min(1,dt*6);yaw=Math.atan2(-vx,Math.max(v,1))*.8;
-  if(v<1.3){lowT+=dt;if(lowT>.9)crash('Ran out of push and toppled');}else lowT=Math.max(0,lowT-dt);
+  if(v<tire.topV){lowT+=dt;if(lowT>.9)crash('Ran out of push and toppled');}else lowT=Math.max(0,lowT-dt);
   if(Math.abs(off)>h0+.62)crash('Rolled into the ditch',true);
-  for(const o of obs){if(Math.abs(o.s-s)<o.d.hz+.5&&Math.abs(o.x-x)<o.d.hx+.22){
-    if(o.type==='puddle'){v=Math.max(0,v-v*2.2*dt);if(!o.hit){o.hit=true;puff(x,.2,-s,4);}}
+  for(const o of obs){if(Math.abs(o.s-s)<o.d.hz+.5&&Math.abs(o.x-x)<o.d.hx+tire.hit){
+    if(o.type==='puddle'){v=Math.max(0,v-v*2.2*tire.puddle*dt);if(!o.hit){o.hit=true;puff(x,.2,-s,4);}}
     else{crash(o.d.crash);v=0;break;}}}
-  for(const o of herd){const[hx,hz]=cowHit(o);if(Math.abs(o.s-s)<hz+.5&&Math.abs(o.x-x)<hx+.22){crash('Ran into a cow');v=0;break;}}
+  for(const o of herd){const[hx,hz]=cowHit(o);if(Math.abs(o.s-s)<hz+.5&&Math.abs(o.x-x)<hx+tire.hit){crash('Ran into a cow');v=0;break;}}
   while(s+125>next){spawn(next);const g=Math.max(9,(13+Math.random()*13)*(1-Math.min(.45,s/3500)));next+=g;}
 }else if(st==='title'){
   let tgt=cx(s+5);for(const o of herd){const d=o.s-s;if(d>0&&d<18&&o.mode!=='graze'&&o.mode!=='done'&&Math.abs(o.x-tgt)<2.2){tgt=o.x+(o.x>o.c?-1:1)*2.2;break;}}
@@ -88,7 +100,7 @@ if(st==='play'){
 }
 pushA=Math.max(0,pushA-dt*3.2);since+=dt;updateCows(dt);
 /* tire pose */
-const y=elev(s)+base+R*Math.cos(lean)+.21*Math.abs(Math.sin(lean));
+const y=elev(s)+base+R*Math.cos(lean)+tire.half*Math.abs(Math.sin(lean));
 yawG.position.set(x,y,-s);yawG.rotation.y=yaw;leanG.rotation.z=lean;spinG.rotation.x-=v*dt/R;
 puffT-=dt;if(v>5&&puffT<=0&&st!=='crash'){puffT=.09;puff(x,.08,-s+.45);}
 for(const p of puffs){if(p.t>1)continue;p.t+=dt*1.3;const k=p.t;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt*.5;p.m.scale.setScalar(.4+k*1.3);p.m.material.opacity=.45*(1-k);if(k>=1)p.m.visible=false;}
@@ -111,7 +123,7 @@ const tipLag=st==='crash'?Math.min(1.2,crashT*2):cyc*.55;
 vB.set(x+Math.sin(lean)*.1,y+.05,-s+R+.02+tipLag);
 vD.subVectors(vB,vA);const len=vD.length();stick.position.copy(vA);stick.quaternion.setFromUnitVectors(UP,vD.normalize());stick.scale.set(1,len,1);
 hand.position.copy(vA);tip.position.copy(vB);
-const ready=st==='play'&&since>=PW[0]&&since<=PW[1];tipM.color.setHex(ready?C.hay:0x3a3531);tipM.emissive.setHex(ready?0x6b5200:0);$('kp').classList.toggle('ready',ready);
+const ready=st==='play'&&since>=tire.pw[0]&&since<=tire.pw[1];tipM.color.setHex(ready?C.hay:0x3a3531);tipM.emissive.setHex(ready?0x6b5200:0);$('kp').classList.toggle('ready',ready);
 /* moo bubble over the nearest cow that is starting to cross */
 let mc=null;for(const o of herd){const d=o.s-s;if(o.mode==='walk'&&d>4&&d<70&&Math.abs(o.x-o.c)>o.h-.5){mc=o;break;}}
 const mb=$('moo');if(mc){mooV.set(mc.x+(mc.dir>0?.9:-.9),2+elev(mc.s),-mc.s).project(cam);
@@ -120,9 +132,10 @@ const mb=$('moo');if(mc){mooV.set(mc.x+(mc.dir>0?.9:-.9),2+elev(mc.s),-mc.s).pro
 const dTxt=fmt(score)+'|'+mult;if(dTxt!==distTxt){distTxt=dTxt;$('score').textContent=fmt(score);const me=$('mult');me.textContent='×'+mult;me.className='mult m'+mult;}
 const bTxt=fmt(best);if(bTxt!==bestTxt){bestTxt=bTxt;$('best').textContent=bTxt;}
 $('fill').style.width=Math.round(Math.min(1,v/vmax())*100)+'%';
-const low=st==='play'&&v<3.6,sl=slope(s),over=v>vmax()+.05;$('gauge').classList.toggle('low',low);$('gauge').classList.toggle('over',over&&!low);
+const low=st==='play'&&v<tire.slowV+.2,sl=slope(s),over=v>vmax()+.05;$('gauge').classList.toggle('low',low);$('gauge').classList.toggle('over',over&&!low);
 $('glab').textContent=low?'Push!':sl>.035?'Uphill':sl<-.035?'Downhill':'Speed';
 ren.render(scene,cam);requestAnimationFrame(frame);}
-const boot=d=>{if(d&&d.best>best)best=d.best;reset();requestAnimationFrame(t=>{last=t;frame(t);});};
-window.claude?.hot?.snapshot?.(()=>({best}));
+const boot=d=>{if(d&&d.bests)for(const k in d.bests)if(d.bests[k]>(bests[k]||0))bests[k]=d.bests[k];
+let id='cycle';try{id=localStorage.getItem('blr-tire')||id}catch(e){}chooseTire(id,false);reset();requestAnimationFrame(t=>{last=t;frame(t);});};
+window.claude?.hot?.snapshot?.(()=>({bests}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

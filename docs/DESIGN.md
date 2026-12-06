@@ -68,7 +68,18 @@ Both load from Google Fonts with system fallbacks (`Arial Rounded MT Bold`, `sys
 - **Speed gauge labels:** "Speed" normally, "Uphill" or "Downhill" on slopes, "Push!" (Ember, bobbing) when too slow. Above top speed on a descent the fill turns Hay.
 - **Sound button:** a 40 px round chip button (34 px on phones) at the HUD's right end, with a speaker icon showing waves when on and a cross when off. It uses `aria-pressed` and toggles with `M`.
 - **Moo bubble:** a card-colour speech bubble with a Rubber outline and tail, pinned above a cow as it starts to cross.
+- **Tire card:** a rounded panel (10 px radius, 2 px Rubber outline, 3 px press shadow) with the tire's side-view icon, its name in Nunito 800, and four ratings shown as five small square pips. On phones the ratings are hidden and the icon shrinks. In the game it's a radio button in a three-across picker: the chosen card turns **Hay** and presses down; focus shows a Sky ring. Under the picker, one line describes the chosen tire, hidden on short screens. In the Lane kit the same card is static, with the description inside.
 - **Result card:** card-colour fill, 3 px outline, 6 px press shadow, rises in over 240 ms.
+
+## Tires
+
+| Tire | Icon | 3D model |
+|---|---|---|
+| Cycle | Thin black ring around a grey rim with a valve | Thin tire on a bare metal rim with a valve and no spokes, the way kids roll a cycle rim with a stick |
+| Scooter | Black tire with tread notches around a grey hub with five bolts | Small chunky tire on a metal hub with a dark cap, five bolts and 16 treads |
+| Car | Fat black ring with a hole, a sidewall line and 20 tread blocks | The original fat tire with sidewall rings and 20 tread blocks |
+
+The icons are drawn in Rubber and two metal greys only, so they read on both the plain and the Hay (selected) card.
 
 ## Pieces on the lane
 
@@ -107,6 +118,7 @@ Sound follows the same toy idea as the visuals: simple, warm, wooden.
 | Press | 120 ms, 3 px drop on buttons and keys |
 | Card | 240 ms rise and fade-in |
 | Warning | The speed gauge bobs 3 px every 0.5 s while you need to push |
+| Tire pick | The chosen card turns Hay and presses down over 120 ms; the 3D tire behind the card switches at once |
 | Timing | Rating pop-up: 0.7 s pop, rise and fade |
 | Stick swing | Pulls back for 0.18 s, returns to the tire at 0.5 s; the tip glows during the Perfect window |
 | Cows | Legs swing with walking speed, the head dips to graze, the tail sways, the body turns to cross |

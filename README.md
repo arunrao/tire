@@ -2,7 +2,8 @@
 
 A small 3D browser game about the old pastime of rolling a hoop with a stick, retold with a worn tire on a dusty country lane at sunset. Push the tire in rhythm to keep it upright and build speed, power up the hills and fly down them, steer around rocks, hay bales, crates, logs and crossing cows, and stay out of the muddy ditches on either side. Faster rolling multiplies your score.
 
-- **No build step.** Plain HTML, CSS and JavaScript files: `index.html`, one stylesheet and seven small scripts. Open it straight from disk or host it anywhere static.
+- **Three tires to choose from:** a light cycle tire (the default), a scooter tire and a heavy car tire. Each handles differently and keeps its own best score.
+- **No build step.** Plain HTML, CSS and JavaScript files: `index.html`, one stylesheet and eight small scripts. Open it straight from disk or host it anywhere static.
 - **Built with [three.js](https://threejs.org/) r128**, loaded from a CDN.
 - **Works on desktop and phones** with keyboard, mouse or touch.
 
@@ -13,6 +14,7 @@ A small 3D browser game about the old pastime of rolling a hoop with a stick, re
 - [Play it](#play-it)
 - [How to play](#how-to-play)
 - [Game rules in detail](#game-rules-in-detail)
+  - [Tires](#tires)
   - [Timed pushes](#timed-pushes)
   - [Score and multiplier](#score-and-multiplier)
   - [Hills](#hills)
@@ -43,6 +45,7 @@ https://arunrao.github.io/tire/
 
 | Action | Keyboard | Touch / mouse |
 |---|---|---|
+| Choose a tire (on the start or end card) | `1` cycle, `2` scooter, `3` car; or `Tab` to the cards and use the arrow keys | Tap or click a tire card |
 | Start or restart a run | `Enter`, or `Space` when nothing is focused | **Start rolling** / **Roll again** button |
 | Push the tire | `Space`, `↑` or `W`. Time each press for a **Perfect**; hold for slow, steady pushes | **Push** button (same timing; hold for steady pushes), or tap the game view |
 | Steer left | `←` or `A` | **‹** button (hold) |
@@ -74,22 +77,49 @@ https://arunrao.github.io/tire/
 | Log (blocks about half the lane) | Crash | "Tripped over a log" |
 | Cow (grazing or crossing) | Crash | "Ran into a cow" |
 | Ditch (leaving the lane) | Crash | "Rolled into the ditch" |
-| Too slow (under 1.3 m/s for 0.9 s) | Topples over | "Ran out of push and toppled" |
+| Too slow for 0.9 s (under 1.5, 1.3 or 1.1 m/s for the cycle, scooter or car tire) | Topples over | "Ran out of push and toppled" |
 | Puddle | **Slows you down**; doesn't end the run | none |
 
 After a crash the tire falls over, and a card shows your score, the cause, the distance rolled, your number of perfect pushes, your best streak and your best score.
+
+### Tires
+
+Pick a tire on the start card, or on the end card between runs. The tire rolling behind the card changes straight away, so you can see it. Your choice is remembered (`localStorage` key `blr-tire`). The **cycle tire** is the default.
+
+| | Cycle tire | Scooter tire | Car tire |
+|---|---|---|---|
+| Look | Thin tire on a bare metal rim, no spokes | Small chunky tire on a bolted hub | Fat tire with deep treads |
+| Picker ratings (pick-up, steering, toughness, glide; out of 5) | 5 · 5 · 2 · 2 | 3 · 3 · 3 · 3 | 2 · 2 · 5 · 5 |
+| Push strength | ×1.15 | ×1 | ×0.85 |
+| Rolling friction | ×1.15 | ×1 | **×0.7** |
+| Steering | **×1.25** | ×1 | ×0.8 |
+| Hill effect | ×0.9 | ×1 | ×1.12 |
+| Perfect window | **0.46–0.70 s** | 0.48–0.68 s | 0.50–0.66 s |
+| Wobbles below / "Push!" below | 3.8 / 4.0 m/s | 3.4 / 3.6 m/s | 3.0 / 3.2 m/s |
+| Topples below (for 0.9 s) | 1.5 m/s | 1.3 m/s | 1.1 m/s |
+| Sideways jolts | ×1.4 | ×1 | ×0.6 |
+| Puddle drag | ×1.3 | ×1 | ×0.7 |
+| Collision half-width | 0.12 m | 0.17 m | 0.22 m |
+
+**What that feels like:**
+- **Cycle tire:** fast to get going, nimble, forgiving to time, slim enough to squeeze past things. But it loses speed quickly, wobbles sooner, and puddles and bad pushes knock it about.
+- **Car tire:** slow to get going and wide in turns, and hills are harder work going up and faster coming down. But once moving it glides. On a flat lane, coasting from full speed to a topple takes about 22 s, against about 14 s for the cycle tire and 16 s for the scooter.
+- **Scooter tire:** behaves like the original tire.
+
+Every tire uses the same rules for timing ratings, top speed and the multiplier, so scores are comparable in spirit. Best scores are still kept per tire (see [Scoring](#scoring)).
 
 ### Speed and pushing
 
 - A run starts at **7.5 m/s**.
 - How much a push adds depends on its timing (see [Timed pushes](#timed-pushes)). Presses less than 0.12 s apart are ignored.
 - Top speed starts at **14 m/s** and rises by 1 m/s every 120 m, up to **23 m/s**.
-- Friction removes about `0.75 + 0.035 × speed` m/s every second.
-- Below **3.4 m/s** the tire starts to wobble visibly. Below **3.6 m/s** the speed gauge turns red and reads "Push!".
+- Friction removes about `0.75 + 0.035 × speed` m/s every second, times the tire's friction factor.
+- Below the tire's wobble speed (3.4 m/s for the scooter tire) it starts to wobble visibly. Just above that, the speed gauge turns red and reads "Push!". See [Tires](#tires) for each tire's numbers.
+- Every speed-adding push is multiplied by the tire's push strength.
 
 ### Timed pushes
 
-Each push restarts the stick's swing. The stick pulls back for 0.18 s and returns to the tire at 0.5 s. What the next push does depends on the time since the last one:
+Each push restarts the stick's swing. The stick pulls back for 0.18 s and returns to the tire at 0.5 s. What the next push does depends on the time since the last one. The table shows the scooter tire; the cycle tire's Perfect window is wider (0.46–0.70 s) and the car tire's narrower (0.50–0.66 s), with Good filling the gaps either side. Speed gains are before the tire's push factor.
 
 | Time since last push | Rating | Speed change | Streak |
 |---|---|---|---|
@@ -172,7 +202,8 @@ All sounds are made in the browser with the Web Audio API; there are no audio fi
 ### Scoring
 
 - See [Score and multiplier](#score-and-multiplier).
-- The best score is saved in the browser's `localStorage` under the key `blr-best-score`. It is per browser and per device, and there is no online leaderboard. (Earlier versions saved a best *distance* under `blr-best`; that value is no longer used.)
+- **Each tire has its own best score**, saved in the browser's `localStorage` as `blr-best-cycle`, `blr-best-scooter` and `blr-best-car`. The yellow **Best** chip and the end card show the best for the tire you've picked. Scores are per browser and per device; there is no online leaderboard.
+- A best score saved before tires existed (key `blr-best-score`) was made with the car tire's model, so on first load it moves to `blr-best-car`, keeping whichever is higher, and the old key is removed. Earlier still, a best *distance* was saved under `blr-best`; that's no longer used.
 
 ## Running locally
 
@@ -229,7 +260,8 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 │   ├── kit.js        $ helper, Lane kit content, and the loader for the game scripts
 │   ├── scene.js      Renderer, sky, fog, lights, colour table, backdrop
 │   ├── world.js      Lane shape and height, ground strips, trees and fence
-│   ├── tire.js       Tire model, stick, tip and hand
+│   ├── tires.js      Tire data: names, ratings, physics factors, icons, card markup
+│   ├── tire.js       The three tire models, stick, tip and hand
 │   ├── hazards.js    Obstacles, cows and crossing signs
 │   ├── audio.js      Synthesized sounds and the sound toggle
 │   └── game.js       State, pushes and scoring, input, main loop, HUD, start-up
@@ -242,7 +274,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 
 ## How the code is organised
 
-**Loading.** `index.html` loads Google Fonts and `css/style.css` in the head. At the end of the body it loads three.js r128 from cdnjs, then `js/kit.js`. `kit.js` fills in the Lane kit section, which works even without three.js. Then it checks for three.js:
+**Loading.** `index.html` loads Google Fonts and `css/style.css` in the head. At the end of the body it loads three.js r128 from cdnjs, then `js/tires.js` (tire data, no three.js needed) and `js/kit.js`. `kit.js` fills in the Lane kit section, including the tire cards, which works even without three.js. Then it checks for three.js:
 
 - if it's missing, the game area shows "Could not load the 3D library";
 - otherwise it adds the six game scripts with `async = false`, so they run in a fixed order: **scene → world → tire → hazards → audio → game**.
@@ -269,8 +301,18 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 - **The ground:** 6 recycled strips (`chunks`, filled by `fill()`), each 40 m long with a 19-point cross-section: distant field, meadow, ditch, verge, wheel ruts and the grassy crown, with vertex colours. Each point follows the lane's height, 60% of it, or a fixed height, so the lane sits on broad swells.
 - **Scenery:** 44 pooled trees (round and poplar) and 70 fence posts with rails that follow the slope, moved ahead as you pass them.
 
+**`js/tires.js`** (loaded directly by `index.html`, before `kit.js`):
+- `TIRES` lists the three tires. Each has its name, description, picker ratings (`stats`) and physics factors (`R`, `half`, `hit`, `push`, `fric`, `steer`, `grav`, `slowV`, `topV`, `pw`, `jolt`, `puddle`). The comment at the top of the file explains each one.
+- `tireById()` looks a tire up by id.
+- Each tire's side-view SVG icon is built here.
+- `tireCard()` makes the card markup: a radio button for the game's picker, or a static card with the description for the Lane kit.
+
 **`js/tire.js`:**
-- The tire is three nested groups for heading, lean and spin (`yawG → leanG → spinG`). Its body is a torus with sidewall rings and 20 tread blocks.
+- The tire is three nested groups for heading, lean and spin (`yawG → leanG → spinG`). All three models hang off `spinG`:
+  - car: a fat torus with sidewall rings and 20 tread blocks
+  - scooter: a small torus on a metal hub with five bolts and 16 treads
+  - cycle: a thin torus on a bare metal rim with a valve
+- `showTire(id)` makes one model visible and sets `tire` (the current `TIRES` entry) and `R` (its rolling radius).
 - The stick is a cylinder drawn each frame from the hand to the back of the tire. Its tip glows during the Perfect window.
 
 **`js/hazards.js`:**
@@ -290,10 +332,11 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 **`js/game.js`:**
 - **Dust puffs:** a pool of 26 small particles.
 - **State:** `st` is `'title'` (attract mode with autopilot that also dodges cows), `'play'` or `'crash'`. `reset()`, `start()`, `push()`, `crash()` and `endCard()` move between states.
-- **Timing:** `since` is the time since the last push. `push(auto)` rates it against the window `PW` (0.48–0.68 s), updates `streak`, `perfects`, `topStreak` and `score`, plays a tock, and calls `pop()` to show the rating.
+- **Tire picker and bests:** `chooseTire(id)` shows the tire, ticks its card, shows its description, switches the Best chip to that tire's best (`bests`), and remembers the choice. The picker's change event and the 1–3 keys call it. `boot()` restores the saved tire.
+- **Timing:** `since` is the time since the last push. `push(auto)` rates it against the tire's Perfect window `tire.pw`, updates `streak`, `perfects`, `topStreak` and `score`, plays a tock, and calls `pop()` to show the rating.
 - **Input:** keyboard map `KM`, hold-to-press touch buttons, and tap on the canvas to push.
 - **Main loop (`frame`):**
-  - physics (friction, then gravity on slopes), score and multiplier, and collisions with obstacles and cows
+  - physics (friction, then gravity on slopes, both scaled by the tire), score and multiplier, and collisions with obstacles and cows (using the tire's `hit` width)
   - spawning, recycling and cows
   - camera, sun and shadow following, and the stick pose
   - the Moo bubble: a cow's position projected to the screen, which also triggers that cow's moo
@@ -307,7 +350,8 @@ The main values to change. **File** is the file under `js/`; **Where** is the fu
 | What | File | Where | Default |
 |---|---|---|---|
 | Starting speed | game.js | `reset()` | `7.5` (play), `6` (attract) |
-| Perfect window | game.js | `PW` | `[0.48, 0.68]` s |
+| Tire handling (all per tire) | tires.js | `TIRES` | see [Tires](#tires) |
+| Perfect window | tires.js | `pw` in `TIRES` | cycle `[0.46, 0.70]`, scooter `[0.48, 0.68]`, car `[0.50, 0.66]` s |
 | Push strengths | game.js | `push()` | Perfect `+3.2`, Good `+2.4`, plain `+2.2`, too early `−0.4`, held `+1.0` m/s |
 | Push cooldown | game.js | `push()` | `0.12` s (tapped), `0.9` s (held) |
 | Multiplier thresholds | game.js | main loop, `mult=` | `8` and `13` m/s |
@@ -324,8 +368,8 @@ The main values to change. **File** is the file under `js/`; **Where** is the fu
 | Master volume | audio.js | `audio()` | `0.7` |
 | Top speed curve | game.js | `vmax()` | `min(23, 14 + s/120)` |
 | Friction | game.js | main loop, `play` branch | `0.75 + 0.035 × v` |
-| Topple threshold | game.js | main loop | under `1.3` m/s for `0.9` s |
-| Steering strength | game.js | main loop | `1.7 + 0.3 × v` |
+| Topple threshold | tires.js / game.js | `topV` in `TIRES`; main loop | under `topV` (1.5 / 1.3 / 1.1 m/s) for `0.9` s |
+| Steering strength | game.js | main loop | `(1.7 + 0.3 × v) × tire.steer` |
 | Lane curve | world.js | `cx(s)` | sines of 7 m / 90 and 3 m / 37 |
 | Lane width | world.js | `hw(s)` | `max(2.15, 3.4 − s/1600) ± 0.35` |
 | Ditch margin | game.js | main loop | `0.62` m beyond the edge |
@@ -374,7 +418,11 @@ Before sharing a new version, check:
 - [ ] **Start rolling** starts a run; Space, ↑ and the Push button all push.
 - [ ] Pushing as the stick tip glows gives "Perfect", and repeated Perfects count up ("Perfect ×3").
 - [ ] Pressing quickly gives "Too early" and slows the tire; mashing can't reach ×2.
-- [ ] Holding Push keeps the tire rolling at about ×2; the gauge turns red under about 3.6 m/s.
+- [ ] Holding Push keeps the tire rolling at about ×2; the gauge turns red just above the tire's wobble speed.
+- [ ] The start card shows three tire cards with the cycle tire selected; clicking a card, pressing 1–3, or using the arrow keys on a focused card switches tire, and the tire behind the card changes.
+- [ ] The chosen tire is remembered after a reload; each tire shows its own Best, on the chip and on the end card.
+- [ ] The tires feel different: the cycle tire turns sharply but slows fast; the car tire is slow to start but coasts far.
+- [ ] At 1100 px wide the card sits left with the tire visible beside it; at 720 px and on a phone the whole card, including the Start button, fits inside the game frame.
 - [ ] The multiplier badge shows ×1, ×2 (green) and ×3 (red) as speed rises, and the score climbs faster at higher multipliers.
 - [ ] A cattle-crossing sign appears before each cow; the cow turns and crosses with a "Moo!" bubble; some stop mid-lane.
 - [ ] Hitting a cow ends the run with "Ran into a cow".

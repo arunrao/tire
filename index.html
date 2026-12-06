@@ -30,7 +30,9 @@
     <div class="ov" id="ov">
       <div class="card">
         <h2 id="ovT">Roll it down the lane</h2>
-        <p id="ovP">Push as the stick swings back onto the tire (its tip glows yellow) for a Perfect. Faster rolling multiplies your score up to ×3. Hills slow you down going up and speed you up coming down. Steer with the arrows, mind the crossing cows, and don't let the tire slow down or it falls over.</p>
+        <p id="ovP">Push as the stick lands back on the tire (its tip glows yellow) for a Perfect. Faster means a bigger multiplier.</p>
+        <div class="pick" id="pick" role="radiogroup" aria-label="Choose a tire"></div>
+        <p class="tdesc" id="tdesc" aria-live="polite"></p>
         <div class="row"><button class="btn" id="go" type="button">Start rolling</button><span class="stat" id="ovS"></span></div>
       </div>
     </div>
@@ -40,7 +42,7 @@
     <button class="key push" id="kp" type="button">Push</button>
     <button class="key" id="kr" type="button" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
-  <p class="hint">Keyboard: <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to steer, <kbd>Space</kbd> or <kbd>↑</kbd> to push (time it for a Perfect; hold for steady pushes), <kbd>Enter</kbd> to start, <kbd>M</kbd> for sound on or off.</p>
+  <p class="hint">Keyboard: <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to steer, <kbd>Space</kbd> or <kbd>↑</kbd> to push (time it for a Perfect; hold for steady pushes), <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to pick a tire, <kbd>Enter</kbd> to start, <kbd>M</kbd> for sound on or off.</p>
 </div></main>
 
 <section class="band kit"><div class="wrap">
@@ -70,6 +72,7 @@
     <div><h3>Shape and space</h3>
       <table class="tok"><tbody id="tk"></tbody></table>
     </div>
+    <div class="wide"><h3>Tires</h3><div class="pick kitpick" id="kt"></div></div>
     <div><h3>Motion</h3>
       <table class="tok"><tbody id="mo"></tbody></table>
     </div>
@@ -77,6 +80,7 @@
 </div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/tires.js"></script>
 <script src="js/kit.js"></script>
 </body>
 </html>
