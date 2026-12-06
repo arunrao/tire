@@ -12,7 +12,7 @@
 <body>
 <header class="band top"><div class="wrap">
   <h1>Back Lane Roller</h1>
-  <p>Keep the old tire rolling down the lane with your stick. Push in rhythm to keep it upright and build speed, climb the hills, steer around rocks, bales, logs and crossing cows, and stay out of the ditches.</p>
+  <p>Keep the old tire rolling with your stick. Push in rhythm to keep it upright and build speed. Roll down a hilly country lane past bales and crossing cows, or through a Mumbai gully past drums, gas cylinders and fruit carts, with the neighbours shouting advice. Stay out of the ditches and gutters.</p>
 </div></header>
 
 <main class="band game"><div class="wrap">
@@ -31,18 +31,23 @@
       <div class="card">
         <h2 id="ovT">Roll it down the lane</h2>
         <p id="ovP">Push as the stick lands back on the tire (its tip glows yellow) for a Perfect. Faster means a bigger multiplier.</p>
+        <div class="wpick" id="wpick" role="radiogroup" aria-label="Choose a world">
+          <label class="wopt" data-id="country"><input type="radio" name="world" value="country">Country lane</label>
+          <label class="wopt" data-id="gully"><input type="radio" name="world" value="gully">Mumbai gully</label>
+        </div>
         <div class="pick" id="pick" role="radiogroup" aria-label="Choose a tire"></div>
         <p class="tdesc" id="tdesc" aria-live="polite"></p>
         <div class="row"><button class="btn" id="go" type="button">Start rolling</button><span class="stat" id="ovS"></span></div>
       </div>
     </div>
+    <div class="say" id="say" role="status" hidden><b></b><small></small></div>
   </div>
   <div class="pad">
     <button class="key" id="kl" type="button" aria-label="Steer left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="key push" id="kp" type="button">Push</button>
     <button class="key" id="kr" type="button" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
-  <p class="hint">Keyboard: <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to steer, <kbd>Space</kbd> or <kbd>↑</kbd> to push (time it for a Perfect; hold for steady pushes), <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to pick a tire, <kbd>Enter</kbd> to start, <kbd>M</kbd> for sound on or off.</p>
+  <p class="hint">Keyboard: <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to steer, <kbd>Space</kbd> or <kbd>↑</kbd> to push (time it for a Perfect; hold for steady pushes), <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to pick a tire, <kbd>G</kbd> to switch world, <kbd>Enter</kbd> to start, <kbd>M</kbd> for sound on or off.</p>
 </div></main>
 
 <section class="band kit"><div class="wrap">
@@ -66,6 +71,8 @@
         <span class="gauge over"><span>Downhill</span><span class="trk"><span class="fill" style="width:100%"></span></span></span>
         <button class="snd" type="button" aria-pressed="true" aria-label="Sound (sample)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
         <span class="gauge low"><span>Push!</span><span class="trk"><span class="fill" style="width:18%"></span></span></span>
+        <span class="wpick demo-w"><span class="wopt">Country lane</span><span class="wopt sel">Mumbai gully</span></span>
+        <span class="say demo-say"><b>Ekdum jhakaas!</b><small>Absolutely fantastic!</small></span>
       </div>
     </div>
     <div><h3>Pieces on the lane</h3><div class="pieces" id="pc"></div></div>

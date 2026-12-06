@@ -1,18 +1,35 @@
 /* Back Lane Roller · hazards.js
-   Obstacles (rock, bale, crate, log, puddle) and spawn(); cows, crossing signs and updateCows().
-   Uses: scene.js, world.js. */
+   Obstacles and spawn(): rock, bale, crate, log and puddle in the country; crate, puddle, water drum,
+   gas cylinder and handcart in the gully. Cows, crossing signs and updateCows() (country only).
+   Uses: scene.js, world.js (WID says which world). */
 /* ---------- obstacles ---------- */
 const OB={rock:{g:new T.DodecahedronGeometry(.72,0),m:ph(C.stone),hx:.62,hz:.62,y:.38,crash:'Clipped a rock'},
 bale:{g:new T.CylinderGeometry(.72,.72,1.5,16).rotateZ(Math.PI/2),m:ph(C.hay),hx:.75,hz:.72,y:.72,crash:'Bounced off a hay bale'},
 crate:{g:new T.BoxGeometry(1.1,1.1,1.1),m:ph(C.wood),hx:.55,hz:.55,y:.55,crash:'Ran into a crate'},
 log:{g:new T.CylinderGeometry(.32,.34,3,9).rotateZ(Math.PI/2),m:ph(C.bark),hx:1.5,hz:.34,y:.3,crash:'Tripped over a log'},
-puddle:{g:new T.CircleGeometry(1.15,22).rotateX(-Math.PI/2),m:new T.MeshPhongMaterial({color:C.water,shininess:80,transparent:true,opacity:.85}),hx:1.05,hz:.95,y:.04}};
+puddle:{g:new T.CircleGeometry(1.15,22).rotateX(-Math.PI/2),m:new T.MeshPhongMaterial({color:C.water,shininess:80,transparent:true,opacity:.85}),hx:1.05,hz:.95,y:.04},
+/* gully pieces */
+drum:{g:new T.CylinderGeometry(.44,.44,1.05,14),m:ph(0x2a62c9),hx:.46,hz:.46,y:.53,crash:'Banged into a water drum'},
+gas:{g:new T.LatheGeometry([[0,0],[.3,0],[.3,.72],[.26,.86],[.12,.92],[.1,1.02],[.14,1.06],[.14,1.12],[0,1.12]].map(([a,b])=>new T.Vector2(a,b)),14),m:ph(0xc8322a,{shininess:30}),hx:.32,hz:.32,y:0,crash:'Clanged into a gas cylinder'},
+cart:{make:()=>{const g=new T.Group(),wd=ph(0x9a6a3a),add=(geo,m,x,y,z,rx=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;g.add(o);return o;};
+ add(new T.BoxGeometry(2.5,.12,1.15),wd,0,.78,0);add(new T.BoxGeometry(2.5,.22,.06),wd,0,.92,.56);add(new T.BoxGeometry(2.5,.22,.06),wd,0,.92,-.56);
+ add(new T.CylinderGeometry(.035,.035,.6,6),wd,1.5,.8,.42).rotation.z=Math.PI/2;add(new T.CylinderGeometry(.035,.035,.6,6),wd,1.5,.8,-.42).rotation.z=Math.PI/2;
+ const wh=new T.TorusGeometry(.42,.05,6,18),wm=ph(0x2b2826);add(wh,wm,0,.42,.64);add(wh,wm,0,.42,-.64);add(new T.CylinderGeometry(.03,.03,1.3,6),ph(0x8a8f96),0,.42,0,Math.PI/2);
+ add(new T.CylinderGeometry(.04,.04,.75,6),wd,-1.1,.38,.45);add(new T.CylinderGeometry(.04,.04,.75,6),wd,-1.1,.38,-.45);
+ const fruit=[ph(0xf2c94c),ph(0xee8a2a),ph(0x6aa83a),ph(0xd8402f)],fg=new T.IcosahedronGeometry(.13,0);
+ for(let i=0;i<34;i++){const fx=-1.05+(i%9)*.26,fz=-.4+((i/9|0)%4)*.27;add(fg,fruit[(i*7+(i/9|0))%4],fx,.92+(i>=27?.18:0)+((i*13)%5)*.012,fz);}
+ return g;},hx:1.25,hz:.62,y:0,crash:'Ran into a fruit cart'}};
 let obs=[];
-function addOb(type,x,s){const d=OB[type],m=new T.Mesh(d.g,d.m);m.position.set(x,d.y+elev(s),-s);
+function addOb(type,x,s){const d=OB[type],m=d.make?d.make():new T.Mesh(d.g,d.m);m.position.set(x,d.y+elev(s),-s);
 if(type==='rock'){m.rotation.set(hash(s)*3,hash(s*2)*3,0);m.scale.set(1,.7,1);}
-if(type==='crate')m.rotation.y=(hash(s)-.5)*.5;
-m.castShadow=type!=='puddle';m.receiveShadow=true;scene.add(m);obs.push({type,x,s,m,d,hit:false});}
+if(type==='crate'||type==='cart')m.rotation.y=(hash(s)-.5)*(type==='cart'?.2:.5);
+m.castShadow=type!=='puddle';m.receiveShadow=true;m.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});scene.add(m);obs.push({type,x,s,m,d,hit:false});}
 function spawn(at){const h=hw(at),c=cx(at),r=Math.random();
+if(WID==='gully'){
+ if(at>240&&r<.2&&h>2.3){addOb('drum',c-h+.6,at);addOb('crate',c+h-.7,at);return;}
+ const ty=at<160?['crate','puddle','drum','gas']:['crate','puddle','drum','gas','cart','drum'];const t=ty[Math.random()*ty.length|0];
+ if(t==='cart'){const sd=Math.random()<.5?-1:1;addOb('cart',c+sd*(h-1.2),at);return;}
+ const room=Math.max(0,h-OB[t].hx-.25);addOb(t,c+(Math.random()*2-1)*room,at);return;}
 if(at>110&&Math.random()<.16){spawnCows(at);return;}
 if(at>240&&r<.2&&h>2.55){addOb('bale',c-h+.85,at);addOb('rock',c+h-.75,at);return;}
 const ty=at<160?['rock','bale','crate','puddle']:['rock','bale','crate','puddle','log','rock'];const t=ty[Math.random()*ty.length|0];

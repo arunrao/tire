@@ -1,9 +1,12 @@
 # Back Lane Roller
 
-A small 3D browser game about the old pastime of rolling a hoop with a stick, retold with a worn tire on a dusty country lane at sunset. Push the tire in rhythm to keep it upright and build speed, power up the hills and fly down them, steer around rocks, hay bales, crates, logs and crossing cows, and stay out of the muddy ditches on either side. Faster rolling multiplies your score.
+A small 3D browser game about the old pastime of rolling a hoop with a stick, retold with a worn tire. Push the tire in rhythm to keep it upright and build speed, steer around whatever is in the way, and stay off the edges. Faster rolling multiplies your score.
 
-- **Three tires to choose from:** a light cycle tire (the default), a scooter tire and a heavy car tire. Each handles differently and keeps its own best score.
-- **No build step.** Plain HTML, CSS and JavaScript files: `index.html`, one stylesheet and eight small scripts. Open it straight from disk or host it anywhere static.
+- **Two worlds:** a dusty **country lane** at sunset, with hills, hay bales, logs, crossing cows and muddy ditches; and a **Mumbai gully** at dusk, a flat, narrow street between old chawl buildings, with water drums, gas cylinders, fruit carts, black-and-yellow kerbs and open gutters.
+- **Cheeky Bambaiya commentary:** the neighbours shout lines like *"Abey, gir gaya!"* and *"Theek se chala na, gadhe!"*, shown in a speech bubble with an English translation, and spoken by the browser's own voice when sound is on.
+
+- **Three tires to choose from:** a light cycle tire (the default), a scooter tire and a heavy car tire. Each handles differently and keeps its own best score in each world.
+- **No build step.** Plain HTML, CSS and JavaScript files: `index.html`, one stylesheet and ten small scripts. Open it straight from disk or host it anywhere static.
 - **Built with [three.js](https://threejs.org/) r128**, loaded from a CDN.
 - **Works on desktop and phones** with keyboard, mouse or touch.
 
@@ -14,12 +17,14 @@ A small 3D browser game about the old pastime of rolling a hoop with a stick, re
 - [Play it](#play-it)
 - [How to play](#how-to-play)
 - [Game rules in detail](#game-rules-in-detail)
+  - [Worlds](#worlds)
   - [Tires](#tires)
   - [Timed pushes](#timed-pushes)
   - [Score and multiplier](#score-and-multiplier)
   - [Hills](#hills)
   - [Cows](#cows)
   - [Sound](#sound)
+  - [Voice lines](#voice-lines)
 - [Running locally](#running-locally)
 - [Deploying](#deploying)
 - [Project structure](#project-structure)
@@ -45,8 +50,9 @@ https://arunrao.github.io/tire/
 
 | Action | Keyboard | Touch / mouse |
 |---|---|---|
+| Choose a world (on the start or end card) | `G` switches between them; or `Tab` to the world buttons and use the arrow keys | Tap **Country lane** or **Mumbai gully** |
 | Choose a tire (on the start or end card) | `1` cycle, `2` scooter, `3` car; or `Tab` to the cards and use the arrow keys | Tap or click a tire card |
-| Start or restart a run | `Enter`, or `Space` when nothing is focused | **Start rolling** / **Roll again** button |
+| Start or restart a run | `Enter`, or `Space` when nothing is focused (once the card is showing) | **Start rolling** / **Roll again** button |
 | Push the tire | `Space`, `↑` or `W`. Time each press for a **Perfect**; hold for slow, steady pushes | **Push** button (same timing; hold for steady pushes), or tap the game view |
 | Steer left | `←` or `A` | **‹** button (hold) |
 | Steer right | `→` or `D` | **›** button (hold) |
@@ -64,6 +70,7 @@ https://arunrao.github.io/tire/
 - A yellow cattle-crossing sign means cows ahead. Watch for the **Moo!** bubble, and listen for the moo when sound is on: that cow is about to cross. Speed up to pass in front of it or ease off to let it cross, but don't slow down so much that the tire falls.
 - The lane curves and slowly narrows the further you go. Look ahead and keep to the middle.
 - Puddles don't end your run, but they slow you down sharply, so push again afterwards.
+- **In the gully** there are no hills or cows, but the street is narrower, and the kerb and open gutter are close on both sides. A fruit cart blocks half the street.
 
 ## Game rules in detail
 
@@ -76,11 +83,31 @@ https://arunrao.github.io/tire/
 | Crate | Crash | "Ran into a crate" |
 | Log (blocks about half the lane) | Crash | "Tripped over a log" |
 | Cow (grazing or crossing) | Crash | "Ran into a cow" |
-| Ditch (leaving the lane) | Crash | "Rolled into the ditch" |
+| Ditch (leaving the country lane) | Crash | "Rolled into the ditch" |
+| Water drum (gully) | Crash | "Banged into a water drum" |
+| Gas cylinder (gully) | Crash | "Clanged into a gas cylinder" |
+| Fruit cart (gully; blocks about half the street) | Crash | "Ran into a fruit cart" |
+| Gutter (leaving the gully street) | Crash | "Rolled into the gutter" |
 | Too slow for 0.9 s (under 1.5, 1.3 or 1.1 m/s for the cycle, scooter or car tire) | Topples over | "Ran out of push and toppled" |
 | Puddle | **Slows you down**; doesn't end the run | none |
 
 After a crash the tire falls over, and a card shows your score, the cause, the distance rolled, your number of perfect pushes, your best streak and your best score.
+
+### Worlds
+
+Pick a world with the two buttons at the top of the start card, or on the end card between runs. The scene behind the card changes at once. Your choice is remembered (`localStorage` key `blr-world`), and the country lane is the default.
+
+| | Country lane | Mumbai gully |
+|---|---|---|
+| Look | Golden-hour farmland: poplars, a fence, distant hills | Dusk between three- and four-storey chawls: pastel walls with monsoon stains, laundry, AC boxes, shop boards and shutters, blue tarpaulin awnings, water tanks, sagging wires with stuck kites, a hazy high-rise skyline |
+| Ground | Dusty lane with wheel ruts, grassy verges, muddy ditches | Worn tarmac, black-and-yellow kerb stones, open gutters, tiled footpaths |
+| Hills | Yes, from 60 m | None: the gully is flat |
+| Half-width | 3.4 m, narrowing to 2.15 m (±0.35) | 2.7 m, narrowing to 1.9 m (±0.2), by 1 m every 2000 m |
+| Bends | Sines of 7 m and 3 m | Gentler: sines of 2.4 m and 1.1 m |
+| Obstacles | Rock, hay bale, crate, log, puddle; cows | Crate, puddle, water drum, gas cylinder, fruit cart |
+| Off the edge | "Rolled into the ditch" | "Rolled into the gutter" |
+
+Tires, pushing, speed, the multiplier and voice lines work the same in both. Shop names on the gully boards are made up.
 
 ### Tires
 
@@ -166,6 +193,7 @@ On the flat, holding Push levels off around 9–10 m/s (×2), and it isn't enoug
 - About **30%** of cows stop in the middle of the lane to chew for **1.6 s** before carrying on. There is always room to pass on either side.
 - After **600 m**, 30% of crossings bring a second cow 4.5 m behind the first, which starts later.
 - Hitting a cow anywhere, grazing or crossing, ends the run.
+- Cows only appear on the country lane.
 
 ### Sound
 
@@ -175,11 +203,33 @@ All sounds are made in the browser with the Web Audio API; there are no audio fi
 |---|---|
 | **Moo** | Plays at the moment a cow's "Moo!" bubble appears, once per cow. It's panned toward the cow's side of the screen and quieter for cows further away. |
 | Push tock | Every push. Perfect pushes are brighter, with a chime that rises as your streak grows; Good is mid; Too early is a dull clunk; held pushes are soft. |
-| Crash thud | When the run ends in a crash, topple or ditch. |
+| Crash thud | When the run ends in a crash, topple, ditch or gutter. |
+| Voice lines | See [Voice lines](#voice-lines). |
 
 - **Sound is on by default.** Turn it off with the speaker button at the top right of the game or the `M` key. Your choice is saved in `localStorage` under `blr-sound`.
 - Browsers only allow sound after you click, tap or press a key. The game creates no audio until then, so there's no blocked-audio warning, and the first moo you can hear comes after you've started playing.
-- With sound off, no audio is created or played.
+- With sound off, no audio is created or played, and no voice lines are spoken (their bubbles still show).
+
+### Voice lines
+
+Unseen neighbours comment on your rolling in cheeky Bambaiya, Mumbai's street Hindi. Every line pops up in a speech bubble at the bottom right of the game for 2.6 s, with an English translation under it. The bubbles show whether sound is on or off. They play in both worlds.
+
+| Moment | Example lines |
+|---|---|
+| Start of a run | *Chal, shuru kar!* (Go on, get started!) · *Chalo bantai, dhakka maar!* (Come on mate, give it a push!) |
+| Perfect streak of 3, 6, 10, 20… | *Ekdum jhakaas!* (Absolutely fantastic!) · *Ek number, bhidu!* (Top class, pal!) · *Bindaas chala raha hai!* |
+| Too early (30% of the time) | *Arre dheere, itni jaldi kya hai?* (Easy! What's the rush?) · *Aaram se, bhai!* |
+| Speed gauge reads Push! (at most every 5 s) | *Dhakka de na, zor se!* (Push it, harder!) · *Soya hai kya? Chala!* (Fallen asleep? Roll it!) |
+| Crash into something | *Abey, gir gaya!* (Oi, it fell over!) · *Waat lag gayi!* · *Arre baap re!* · *Dikhta nahi kya, re?* |
+| Toppled | *Theek se chala na, gadhe!* (Roll it properly, you donkey!) · *Bas? Itna hi dum tha?* |
+| Gutter / ditch | *Gutter mein gaya! Ab naha ke aa!* (Into the gutter! Go have a bath now!) · *Khadde mein gaya!* |
+| A cow starts to cross (half the time) | *Arre, gaay! Side se le!* (Oi, a cow! Go round it!) |
+| New best | *Apun ka naya record!* (A new record for us!) · *Tu toh hero nikla, re!* |
+
+- **Speech uses the browser's built-in text-to-speech** (`speechSynthesis`); there are no recordings. With sound on, the game uses a **Hindi voice** if one is installed and gives it the Devanagari text, which sounds the most natural. Otherwise it uses an **Indian-English voice** with the romanised text. With neither, nothing is spoken and you get the bubbles only.
+  - Chrome on desktop and Android usually has "Google हिन्दी". macOS and iOS have Lekha (Hindi) and Rishi or Veena (Indian English), which you may need to download in the system's spoken-content settings. Windows has Hindi voices under Settings → Time & language → Speech.
+- Lines are at least 2.2 s apart, so they never pile up. Crash and new-best lines always play; the new-best line waits for the crash line to finish.
+- Speech only starts after your first click, tap or key press, like other sounds, and stops at once when you turn sound off.
 
 ### Steering
 
@@ -190,7 +240,8 @@ All sounds are made in the browser with the Web Audio API; there are no audio fi
 
 - The centre line curves following two sine waves (amplitudes 7 m and 3 m, periods about 565 m and 232 m).
 - The half-width starts at about **3.4 m** and narrows by 1 m every 1600 m down to a minimum of **2.15 m**, with a gentle ±0.35 m variation.
-- You're in the ditch once the tire's centre is more than 0.62 m beyond the lane edge.
+- You're in the ditch once the tire's centre is more than 0.62 m beyond the lane edge. In the gully the same margin takes you over the kerb and into the gutter.
+- The gully's shape is in [Worlds](#worlds).
 
 ### Obstacles
 
@@ -198,11 +249,12 @@ All sounds are made in the browser with the Web Audio API; there are no audio fi
 - The first 160 m only has rocks, bales, crates and puddles. Logs (and extra rocks) join after that. Cow crossings start at 110 m (see [Cows](#cows)).
 - After 240 m there is a 20% chance of a **pair**: a bale on one side and a rock on the other, leaving a gap in the middle.
 - The gap between obstacles starts at 13–26 m and shrinks by up to 45% by 3500 m, never going below 9 m.
+- **In the gully:** the first 160 m has crates, puddles, water drums and gas cylinders; fruit carts (and extra drums) join after that, each blocking one side of the street. After 240 m, where the street is wide enough, there's a 20% chance of a pair: a drum on one side and a crate on the other. There are no cows.
 
 ### Scoring
 
 - See [Score and multiplier](#score-and-multiplier).
-- **Each tire has its own best score**, saved in the browser's `localStorage` as `blr-best-cycle`, `blr-best-scooter` and `blr-best-car`. The yellow **Best** chip and the end card show the best for the tire you've picked. Scores are per browser and per device; there is no online leaderboard.
+- **Each tire has its own best score in each world**, saved in the browser's `localStorage` as `blr-best-cycle`, `blr-best-scooter` and `blr-best-car` for the country lane, and `blr-best-gully-cycle`, `blr-best-gully-scooter` and `blr-best-gully-car` for the gully. The yellow **Best** chip and the end card show the best for the world and tire you've picked. Scores are per browser and per device; there is no online leaderboard.
 - A best score saved before tires existed (key `blr-best-score`) was made with the car tire's model, so on first load it moves to `blr-best-car`, keeping whichever is higher, and the old key is removed. Earlier still, a best *distance* was saved under `blr-best`; that's no longer used.
 
 ## Running locally
@@ -259,11 +311,13 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 ├── js/
 │   ├── kit.js        $ helper, Lane kit content, and the loader for the game scripts
 │   ├── scene.js      Renderer, sky, fog, lights, colour table, backdrop
-│   ├── world.js      Lane shape and height, ground strips, trees and fence
+│   ├── world.js      Lane shape and height for each world, ground strips, trees and fence
+│   ├── gully.js      Mumbai gully scenery, the look of each world, setWorld()
 │   ├── tires.js      Tire data: names, ratings, physics factors, icons, card markup
 │   ├── tire.js       The three tire models, stick, tip and hand
 │   ├── hazards.js    Obstacles, cows and crossing signs
 │   ├── audio.js      Synthesized sounds and the sound toggle
+│   ├── voice.js      Bambaiya voice lines: speech bubble and text-to-speech
 │   └── game.js       State, pushes and scoring, input, main loop, HUD, start-up
 ├── docs/
 │   └── DESIGN.md     The design system: colour, type, components, sound, motion
@@ -277,7 +331,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 **Loading.** `index.html` loads Google Fonts and `css/style.css` in the head. At the end of the body it loads three.js r128 from cdnjs, then `js/tires.js` (tire data, no three.js needed) and `js/kit.js`. `kit.js` fills in the Lane kit section, including the tire cards, which works even without three.js. Then it checks for three.js:
 
 - if it's missing, the game area shows "Could not load the 3D library";
-- otherwise it adds the six game scripts with `async = false`, so they run in a fixed order: **scene → world → tire → hazards → audio → game**.
+- otherwise it adds the eight game scripts with `async = false`, so they run in a fixed order: **scene → world → gully → tire → hazards → audio → voice → game**.
 
 **Shared scope.** The scripts are classic scripts, not modules, so their top-level `const`, `let` and `function` names are shared. Each file can use names defined in the files before it, and each file's header comment lists what it uses. Function declarations also appear on `window`; nothing else does. Keep names distinct across files, because a duplicate top-level `const` or `let` stops the page with an error.
 
@@ -285,7 +339,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 
 **`index.html` markup:**
 - the header
-- the game "stage": canvas, HUD with score and multiplier, speed gauge and sound button `#snd`, the timing pop-up `#pop`, the cow bubble `#moo` and the overlay card
+- the game "stage": canvas, HUD with score and multiplier, speed gauge and sound button `#snd`, the timing pop-up `#pop`, the cow bubble `#moo`, the overlay card (world buttons `#wpick`, tire picker `#pick`) and the voice-line bubble `#say`
 - the touch pad and a keyboard hint
 - the **Lane kit** section documenting the design system
 
@@ -294,12 +348,23 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 **`js/scene.js`:**
 - a renderer with soft shadows, warm fog, a gradient sky texture, and a hemisphere light plus a low sun
 - the colour table `C` and the material helper `ph()`
-- a backdrop of hills and a sun disc that follows the camera, over a base field
+- `skyTex()`, which makes a gradient sky texture, and the hemisphere light `hemi` and sun `sun`, which `setWorld()` recolours
+- the country backdrop of hills and a sun disc that follows the camera, over a base field
 
 **`js/world.js`:**
+- **`WID`** is the current world, `'country'` or `'gully'`. Each lane function below checks it and has a shape for each world.
 - **The lane:** `cx(s)` gives the lane's centre, `hw(s)` its half-width and `elev(s)` its height at distance `s`. `slope(s)` is the rise per metre, and `GRAV` is how strongly slopes change speed. `groundY(s, offset)` is the ground height to one side.
 - **The ground:** 6 recycled strips (`chunks`, filled by `fill()`), each 40 m long with a 19-point cross-section: distant field, meadow, ditch, verge, wheel ruts and the grassy crown, with vertex colours. Each point follows the lane's height, 60% of it, or a fixed height, so the lane sits on broad swells.
+- **The gully ground** (`gullySection()`, colours in `GC`): worn tarmac, a raised kerb, a sunken open gutter, a tiled footpath and concrete behind the houses, mirrored on both sides.
 - **Scenery:** 44 pooled trees (round and poplar) and 70 fence posts with rails that follow the slope, moved ahead as you pass them.
+
+**`js/gully.js`:**
+- **Facades:** `drawFacade()` paints each of 8 building fronts (`FAC`) on a canvas: pastel wall, monsoon stains, windows with iron grilles (some lit), balconies with washing and plants, AC boxes, a drain pipe, and on the ground floor a shop board with an open shop or a rolling shutter (one has chalk cricket stumps). A second canvas holds just the lit parts and is used as the glow (`emissiveMap`), so windows and boards glow at dusk.
+- **Buildings:** 22 pooled blocks per side (`blocks`), each a box with the facade on the side facing the street, plus a tarpaulin awning, a water tank and a dish antenna that come and go. `placeBlock()` lines them up along the street with the odd narrow gap.
+- **Wires and kites:** 14 sagging wires strung across the street (`placeWire()`), some with a kite caught on them.
+- **Kerb stones:** two instanced meshes, yellow and black, re-laid every 2 m for 80 m ahead (`placeKerbs()`).
+- **Skyline:** hazy high-rises and a low orange sun that follow the camera (`gback`).
+- **`WORLDS`** holds each world's name, card title, ditch message, sky, fog, light colours, field and puddle colour, and canvas label. **`setWorld(id)`** applies one and shows or hides each world's scenery. `gullyReset()` lays the gully out for a run, and `gullyUpdate()` recycles it each frame; both do nothing on the country lane.
 
 **`js/tires.js`** (loaded directly by `index.html`, before `kit.js`):
 - `TIRES` lists the three tires. Each has its name, description, picker ratings (`stats`) and physics factors (`R`, `half`, `hit`, `push`, `fric`, `steer`, `grav`, `slowV`, `topV`, `pw`, `jolt`, `puddle`). The comment at the top of the file explains each one.
@@ -316,7 +381,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 - The stick is a cylinder drawn each frame from the hand to the back of the tire. Its tip glows during the Perfect window.
 
 **`js/hazards.js`:**
-- **Obstacles:** shared geometry and materials per type (`OB`), created by `spawn()` and removed once behind the camera.
+- **Obstacles:** shared geometry and materials per type (`OB`), created by `spawn()` and removed once behind the camera. The fruit cart is built from several parts by its `make()` function. `spawn()` has a separate mix for the gully, which never spawns cows.
 - **Cows and signs:**
   - `makeCow()` builds a low-poly cow: body, patches, head with muzzle, ears and horns, tail, four swinging legs.
   - `spawnCows()` places a crossing sign and one or two cows.
@@ -329,10 +394,17 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 - `tock()` makes the push sounds and `thud()` the crash, a burst of low-passed noise.
 - `setSnd()` toggles sound and remembers the choice. The M key and the speaker button call it.
 
+**`js/voice.js`:**
+- `LINES` holds the voice lines by moment (`start`, `perfect`, `early`, `slow`, `hit`, `topple`, `gutter`, `ditch`, `cow`, `best`), each as romanised text, Devanagari and English.
+- `pickVoices()` finds a Hindi voice (`vHi`) and an Indian-English voice (`vIn`), and runs again when the browser's voice list loads.
+- `say(kind, force, cut, delay)` picks a line (never the same one twice in a row), shows the bubble, and speaks it when sound is on. Lines are at least 2.2 s apart unless `force` is set; `cut` stops a line still being spoken. `hush()` stops speech and hides the bubble.
+
 **`js/game.js`:**
 - **Dust puffs:** a pool of 26 small particles.
 - **State:** `st` is `'title'` (attract mode with autopilot that also dodges cows), `'play'` or `'crash'`. `reset()`, `start()`, `push()`, `crash()` and `endCard()` move between states.
-- **Tire picker and bests:** `chooseTire(id)` shows the tire, ticks its card, shows its description, switches the Best chip to that tire's best (`bests`), and remembers the choice. The picker's change event and the 1–3 keys call it. `boot()` restores the saved tire.
+- **Tire picker and bests:** `chooseTire(id)` shows the tire, ticks its card, shows its description, switches the Best chip to that tire's best (`bests`), and remembers the choice. The picker's change event and the 1–3 keys call it. `boot()` restores the saved tire and world.
+- **World picker:** `chooseWorld(id)` calls `setWorld()`, ticks its button, switches to that world's best, resets the scene and remembers the choice. The buttons and the G key call it. Bests are keyed by `bestKey()`: the tire id, with `gully-` in front in the gully.
+- **Voice moments:** `start()`, `push()`, `crash()`, `endCard()`, the Moo bubble and the Push! gauge call `say()`.
 - **Timing:** `since` is the time since the last push. `push(auto)` rates it against the tire's Perfect window `tire.pw`, updates `streak`, `perfects`, `topStreak` and `score`, plays a tock, and calls `pop()` to show the rating.
 - **Input:** keyboard map `KM`, hold-to-press touch buttons, and tap on the canvas to push.
 - **Main loop (`frame`):**
@@ -375,16 +447,24 @@ The main values to change. **File** is the file under `js/`; **Where** is the fu
 | Ditch margin | game.js | main loop | `0.62` m beyond the edge |
 | Obstacle mix and pairs | hazards.js | `spawn()` | see [Obstacles](#obstacles) |
 | Obstacle spacing | game.js | main loop, `while(s+125>next)` | `max(9, (13–26) × (1 − min(.45, s/3500)))` |
-| Fog distance | scene.js | `scene.fog` | 55 → 175 m |
+| Fog distance | gully.js | `WORLDS` | country 55 → 175 m, gully 28 → 120 m |
+| Gully width | world.js | `hw(s)` | `max(1.9, 2.7 − s/2000) ± 0.2` |
+| Gully bends | world.js | `cx(s)` | sines of 2.4 m / 64 and 1.1 m / 27 |
+| Gully obstacle mix | hazards.js | `spawn()`, `WID==='gully'` branch | see [Obstacles](#obstacles) |
+| Gully buildings | gully.js | `FAC`, `placeBlock()` | 8 facades; 6.5–9 m wide; 22% chance of a 1.4 m gap; awning 55%, tank 50%, dish 35% |
+| Wires and kites | gully.js | `placeWire()` | every 9–19 m, 7.6–9.2 m high; kite on 40% |
+| Voice line gap | voice.js | `say()` | at least `2.2` s; bubble shows `2.6` s |
+| Voice speed and pitch | voice.js | `say()` | rate `1.08`, pitch `1.15` |
+| When lines play | game.js | `say(...)` calls | too early 30%; Perfect at streak 3, 6 and every 10; Push! at most every 5 s; cow 50% |
 | Camera field of view | game.js | `ResizeObserver` | 60°, or 72° when taller than wide |
 
 ## Design system
 
 The game and its page share one small design system, the **Lane kit**. It is shown at the bottom of the page and written up in [`docs/DESIGN.md`](docs/DESIGN.md). In short:
 
-- **Colour:** Sky, Haze, Meadow, Dust, Mud, Rubber, Ember and Hay. Mud always means danger, Ember means "push", a warning or ×3, Meadow marks ×2, and Hay marks Perfect pushes, the crossing sign and the best score.
+- **Colour:** Sky, Haze, Meadow, Dust, Mud, Rubber, Ember and Hay, plus Tarmac, Gutter, Chawl pink and Tarpaulin for the gully. Mud and Gutter always mean danger, Ember means "push", a warning or ×3, Meadow marks ×2, and Hay marks Perfect pushes, the crossing sign and the best score.
 - **Type:** *Lilita One* for titles and numbers, *Nunito* for labels and text.
-- **Components:** toy-like buttons with a hard 4 px "press" shadow that drop 3 px when pressed, round HUD chips with a multiplier badge, a speed gauge, the timing pop-up and the cow's speech bubble.
+- **Components:** toy-like buttons with a hard 4 px "press" shadow that drop 3 px when pressed, round HUD chips with a multiplier badge, a speed gauge, the timing pop-up, the cow's speech bubble, the world buttons and the voice-line bubble.
 
 ## Browser support and requirements
 
@@ -397,12 +477,14 @@ The game and its page share one small design system, the **Lane kit**. It is sho
 - All controls are real `<button>`s with visible focus rings; the steering buttons have `aria-label`s.
 - Touch targets are at least 48 px, and the touch keys are 64 px tall.
 - Under `prefers-reduced-motion`, the interface animations (card rise, gauge bob, timing pop-up movement) turn off. The 3D scene still moves, since movement is the game.
-- Timing ratings are announced through an `aria-live` region, but the game itself relies on sight, and there is no audio or screen-reader play mode.
+- Timing ratings are announced through an `aria-live` region, and voice lines through a `status` region, but the game itself relies on sight, and there is no audio or screen-reader play mode.
+- Every spoken line is also shown as text with an English translation, so nothing depends on hearing.
 - Holding Push is a lower-skill way to keep rolling for players who find timing hard.
 
 ## Known limitations
 
-- No music, and there's no volume slider: sound is simply on or off.
+- No music, and there's no volume slider: sound is simply on or off. Voice lines can't be turned off separately from other sounds.
+- Voice lines use whatever text-to-speech voices the device has, so they sound different on each device, and not at all where no Hindi or Indian-English voice is installed. Synthetic voices also miss some of the street attitude.
 - Sound starts only after your first click, tap or key press, as browsers require.
 - Best score is stored only in each browser; there is no online leaderboard.
 - Needs network access on first load for three.js and the fonts.
@@ -436,5 +518,12 @@ Before sharing a new version, check:
 - [ ] Each obstacle type ends the run with its own message, and puddles only slow the tire.
 - [ ] Steering off the lane drops the tire into the ditch.
 - [ ] The end card shows score, cause, distance, perfect pushes and best streak; a new best updates the yellow chip and survives a page reload.
-- [ ] Phone layout (about 390 px wide): HUD, card and touch pad all fit, with no sideways scroll.
+- [ ] Phone layout (about 390 px wide): HUD, card and touch pad all fit, with no sideways scroll. On a 360 × 640 phone the card still fits (tire icons hide), and the HUD stays on one row with five-digit scores.
+- [ ] The start card has **Country lane** and **Mumbai gully** buttons; clicking one or pressing G switches the scene behind the card, and the choice survives a reload.
+- [ ] The gully shows chawl buildings with shop boards, awnings, laundry and lit windows, wires with kites, yellow-and-black kerbs and a skyline, with no country trees or fence. Switching back brings the trees and fence back, with no gully pieces left.
+- [ ] Gully obstacles (crate, puddle, drum, gas cylinder, fruit cart) each end the run with their own message (puddles only slow you), and steering off the street gives "Rolled into the gutter".
+- [ ] Each world keeps its own Best per tire; the end card reads "Best with the cycle tire in the gully".
+- [ ] Voice bubbles appear at the start of a run, on Perfect streaks, on crashes and on a new best, with an English line under each, whether sound is on or off. While the end card is open on narrower screens, the bubble shows at the top instead.
+- [ ] With sound on and a Hindi or Indian-English voice installed, the lines are spoken; turning sound off stops speech at once.
+- [ ] Holding or tapping Space during the crash animation doesn't skip the end card, and the best score is still saved.
 - [ ] Light and dark system themes both read well.

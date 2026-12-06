@@ -1,10 +1,12 @@
 # Lane kit: the Back Lane Roller design system
 
-One palette, two typefaces and a handful of toy-like components, shared by the 3D world and the page around it. The live version of this kit is the **Lane kit** section at the bottom of the game page. Its tokens are defined at the top of `css/style.css`, its content (swatches, pieces, tokens, motion) in `js/kit.js`, and the 3D colours in the `C` table in `js/scene.js`.
+One palette, two typefaces and a handful of toy-like components, shared by the 3D world and the page around it. The live version of this kit is the **Lane kit** section at the bottom of the game page. Its tokens are defined at the top of `css/style.css`, its content (swatches, pieces, tokens, motion) in `js/kit.js`, and the 3D colours in the `C` table in `js/scene.js`, the `GC` table in `js/world.js` and the facades in `js/gully.js`.
 
 ## Idea
 
 An old childhood pastime, rolling a hoop down a lane with a stick, rebuilt as a toy diorama at golden hour. The interface should feel like a painted wooden toy box: warm ground, thick dark outlines, chunky parts that press down.
+
+The second world, the **Mumbai gully**, is the same toy idea moved to a city street at dusk: the diorama becomes a narrow lane between pastel chawls, busy with signs, laundry and wires, and the neighbours talk back. Its own colours sit alongside the main palette; the interface around it stays the same.
 
 ## Colour
 
@@ -18,6 +20,17 @@ An old childhood pastime, rolling a hoop down a lane with a stick, rebuilt as a 
 | Rubber | `#2b2826` | The tire, every outline, ink on light surfaces |
 | Ember | `#ee5a36` | Push button, warnings, "Too early", the ×3 badge, the stick's grip |
 | Hay | `#f2c94c` | Hay bales, the speed bar when running downhill above top speed, the best-score chip, "Perfect", the glowing stick tip, the Push button's ready ring, the crossing sign |
+
+**Gully colours**
+
+| Token | Hex | Role |
+|---|---|---|
+| Tarmac | `#625e59` | The gully road |
+| Gutter | `#4b5537` | Open drains on both sides. **Always means danger**, like Mud |
+| Chawl pink | `#e9a7a0` | One of eight pastel walls (with mint, yellow, sky, lilac, orange, pale green and cream) |
+| Tarpaulin | `#2f6fd0` | Shop awnings and water drums |
+
+Kerb stones alternate Hay and Rubber, the gas cylinder is red, and the dusk light is orange (sun `#ffb070`, fog `#e9b48a`) under a blue-to-peach sky.
 
 The 3D scene uses slightly deeper, lit versions of these colours (for example lane dust `#d9a96c`, ditch mud `#4a2f1b`) so they read correctly under the warm sun and fog.
 
@@ -68,6 +81,8 @@ Both load from Google Fonts with system fallbacks (`Arial Rounded MT Bold`, `sys
 - **Speed gauge labels:** "Speed" normally, "Uphill" or "Downhill" on slopes, "Push!" (Ember, bobbing) when too slow. Above top speed on a descent the fill turns Hay.
 - **Sound button:** a 40 px round chip button (34 px on phones) at the HUD's right end, with a speaker icon showing waves when on and a cross when off. It uses `aria-pressed` and toggles with `M`.
 - **Moo bubble:** a card-colour speech bubble with a Rubber outline and tail, pinned above a cow as it starts to cross.
+- **World buttons:** two pill buttons sharing one row at the top of the start and end cards, "Country lane" and "Mumbai gully", as a radio group. The chosen one fills **Rubber** with card-colour text and presses down, so it reads as a different control from the Hay tire cards below it.
+- **Voice bubble:** a card-colour speech bubble at the bottom right of the game, its pointed corner toward the right edge, as if someone off-screen is talking. The line is in Lilita One 20 px (17 px on phones), with the English in Nunito 700 13 px underneath. It pops up over 260 ms and stays 2.6 s. While a card is open on screens narrower than 1060 px it moves to the top, over the HUD, so it never hides the card.
 - **Tire card:** a rounded panel (10 px radius, 2 px Rubber outline, 3 px press shadow) with the tire's side-view icon, its name in Nunito 800, and four ratings shown as five small square pips. On phones the ratings are hidden and the icon shrinks. In the game it's a radio button in a three-across picker: the chosen card turns **Hay** and presses down; focus shows a Sky ring. Under the picker, one line describes the chosen tire, hidden on short screens. In the Lane kit the same card is static, with the description inside.
 - **Result card:** card-colour fill, 3 px outline, 6 px press shadow, rises in over 240 ms.
 
@@ -94,6 +109,18 @@ The icons are drawn in Rubber and two metal greys only, so they read on both the
 | Crossing sign | Hay diamond with a Rubber rim and a cow silhouette on a post | Warns of cows 26 m ahead |
 | Ditch | Dark mud trench on both sides | Ends the run |
 
+**In the gully**
+
+| Piece | Look | Effect |
+|---|---|---|
+| Crate, puddle | As above; the puddle is a murkier green-grey | Ends the run / slows you down |
+| Water drum | Tarpaulin-blue plastic drum | Ends the run |
+| Gas cylinder | Red cylinder with a rounded shoulder and valve | Ends the run |
+| Fruit cart | Wooden handcart on two wheels, piled with yellow, orange, green and red fruit, across half the street | Ends the run |
+| Kerb and gutter | Hay-and-Rubber striped kerb, then a sunken Gutter-green drain | Ends the run |
+| Chawls | Three- and four-storey pastel buildings, with shop boards or shutters on the ground floor and laundry, grilles and AC boxes above; awnings, tanks and dishes vary | Scenery |
+| Wires and kites | Thin Rubber wires sagging across the street, with the odd kite stuck in them | Scenery |
+
 ## Sound
 
 Sound follows the same toy idea as the visuals: simple, warm, wooden.
@@ -103,6 +130,13 @@ Sound follows the same toy idea as the visuals: simple, warm, wooden.
 - **Crash thud:** a soft low thump, not harsh.
 - Everything is synthesized, quiet by default (master gain 0.7), and silent until the first interaction.
 
+**Voice.** The neighbours' lines are the game's sense of humour: short, cheeky Bambaiya, teasing but never cruel ("gadhe", donkey, is as rude as it gets). The rules:
+
+- Each moment has 2 to 5 lines, and the same line never plays twice in a row.
+- At most one line every 2.2 s, and only at moments that matter: the start, Perfect streaks, mistakes, crashes and a new best.
+- Every line is readable: the bubble always shows it with an English gloss, so the joke lands without sound and for non-Hindi speakers.
+- Spoken lines use the device's text-to-speech, Hindi (in Devanagari) first, then Indian English (romanised), slightly fast and a little high (rate 1.08, pitch 1.15) for a chatty tone.
+
 ## 3D style
 
 - Low-poly, flat-shaded shapes (`MeshPhongMaterial` with `flatShading`), with one warm sun from ahead-left casting soft shadows toward the camera.
@@ -110,6 +144,7 @@ Sound follows the same toy idea as the visuals: simple, warm, wooden.
 - Rolling hills lift the lane and its neighbouring fields together; the far fields flatten out into the horizon.
 - Fog in Haze colour fades the distance; hills and the sun disc are a backdrop that moves with the camera.
 - Small dust puffs trail behind the tire at speed and burst on pushes and crashes.
+- **Gully:** building fronts are painted onto canvases rather than modelled, so they carry lots of detail at little cost; a second "glow" canvas lights the windows and shop boards at dusk. Awnings, kerbs, tanks and wires are simple 3D shapes in front of them. The fog is closer and orange, and the skyline is a flat, hazy backdrop.
 
 ## Motion
 
@@ -118,15 +153,19 @@ Sound follows the same toy idea as the visuals: simple, warm, wooden.
 | Press | 120 ms, 3 px drop on buttons and keys |
 | Card | 240 ms rise and fade-in |
 | Warning | The speed gauge bobs 3 px every 0.5 s while you need to push |
+| World pick | The chosen world button presses down; the whole scene behind the card switches at once |
+| Voice | The bubble rises 10 px and scales up from 94% over 260 ms, and hides after 2.6 s |
 | Tire pick | The chosen card turns Hay and presses down over 120 ms; the 3D tire behind the card switches at once |
 | Timing | Rating pop-up: 0.7 s pop, rise and fade |
 | Stick swing | Pulls back for 0.18 s, returns to the tire at 0.5 s; the tip glows during the Perfect window |
 | Cows | Legs swing with walking speed, the head dips to graze, the tail sways, the body turns to cross |
 | World | Tire spin, lean, wobble and dust follow the real speed |
-| Reduced motion | Interface animations (card rise, gauge bob, pop-up movement) turn off under `prefers-reduced-motion` |
+| Reduced motion | Interface animations (card rise, gauge bob, pop-up movement, voice bubble rise) turn off under `prefers-reduced-motion` |
 
 ## Don'ts
 
-- Don't use Mud for anything that isn't dangerous.
+- Don't use Mud or Gutter for anything that isn't dangerous.
+- Don't use real shop names, brands or logos on the gully boards; keep them made up and generic.
+- Don't let a voice line play without its text and translation, or cover the card with it.
 - Don't use soft, blurred shadows; the toy look depends on hard edges.
 - Don't put text straight on the 3D view without a chip or card behind it.

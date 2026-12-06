@@ -40,6 +40,20 @@ h3{font-size:22px;margin-bottom:12px}
 .moo{position:absolute;left:0;top:0;font:400 18px/1 var(--display);color:var(--rubber);background:#fff6e4;border:2px solid var(--rubber);border-radius:12px;padding:5px 9px;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap}
 .moo::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;background:#fff6e4;border-right:2px solid var(--rubber);border-bottom:2px solid var(--rubber);transform:translateX(-50%) rotate(45deg)}
 .moo[hidden]{display:none}
+.say{position:absolute;right:14px;bottom:16px;z-index:2;max-width:min(78%,380px);display:grid;gap:1px;text-align:right;background:#fff6e4;color:var(--rubber);border:2px solid var(--rubber);border-radius:14px 14px 4px 14px;padding:7px 12px 8px;box-shadow:0 3px 0 var(--rubber);pointer-events:none}
+.say b{font:400 20px/1.1 var(--display)}
+.say small{font-size:13px;line-height:1.25;color:#5b4634;font-weight:700}
+.say[hidden]{display:none}
+.say.go{animation:say .26s ease-out}
+@keyframes say{from{transform:translateY(10px) scale(.94);opacity:0}}
+.demo .say{position:static;text-align:left}
+@media(max-width:1059px){.ov:not([hidden])~.say{bottom:auto;top:10px}}
+.wpick{display:flex;gap:8px;margin:0 0 8px}
+.wopt{position:relative;flex:1;text-align:center;font-weight:800;font-size:14px;line-height:1.2;padding:7px 10px;border:2px solid var(--rubber);border-radius:999px;background:#fff6e4;color:var(--rubber);box-shadow:0 3px 0 var(--rubber);cursor:pointer;white-space:nowrap;transition:transform .12s,box-shadow .12s,background .12s}
+.wopt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.wopt.sel{background:var(--rubber);color:#fff6e4;transform:translateY(2px);box-shadow:0 1px 0 var(--rubber)}
+.wopt:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+.demo-w{margin:0;min-width:260px}
 .key.push.ready{background:#f07a3c;box-shadow:0 0 0 4px var(--hay),var(--press) var(--rubber)}
 .demo .pop{position:static;transform:none;opacity:1}
 .gauge{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff6e4;color:var(--rubber);border:2px solid var(--rubber);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--rubber)}
@@ -76,7 +90,8 @@ h3{font-size:22px;margin-bottom:12px}
 .pips i{width:6px;height:6px;border-radius:2px;border:1.5px solid var(--rubber);background:transparent}
 .pips i.on{background:var(--rubber)}
 .tdesc{margin:0 0 12px!important;font-size:14px;line-height:1.4}
-@media(max-height:860px) and (min-width:601px){.tdesc{display:none}}
+@media(max-height:940px) and (min-width:601px){.tdesc{display:none}}
+@media(max-height:820px) and (min-width:601px){.ov{padding-top:58px}.card{padding:14px 18px}.card h2{font-size:28px}.card p{margin:4px 0 8px;font-size:15px;line-height:1.4}.tcard svg{width:30px;height:30px}.wopt{padding:5px 10px}.wpick{margin-bottom:6px}.pick{margin-bottom:8px}}
 .kitpick{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .kitpick .tcard{cursor:default;padding:12px;justify-items:start;text-align:left}
 .kitpick .tcard p{margin:4px 0 0;font-size:14px;line-height:1.4;color:#5b4634}
@@ -116,5 +131,8 @@ kbd{font:800 13px var(--text);border:2px solid var(--line);border-bottom-width:3
 code{font-size:13px;overflow-wrap:anywhere}
 .boot{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--rubber)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.stage{height:clamp(340px,58svh,520px);border-width:4px}.hud{left:8px;right:8px;top:8px;gap:6px}.chip{font-size:12px;padding:3px 9px}.chip b{font-size:18px}.gauge{font-size:12px;padding:5px 9px}.snd{width:34px;height:34px}.ov{padding-top:52px}.tcard .bars{display:none}.tcard svg{width:38px;height:38px}.tcard b{font-size:13px}.tdesc{display:none}.gauge .trk{width:44px}.card h2{font-size:26px}.card p{margin:6px 0 10px}.gauge #glab{display:none}.card p{font-size:15px}.card{padding:16px}.hint{display:none}}
-@media(prefers-reduced-motion:reduce){.tcard{transition:none}.gauge.low,.card{animation:none}.pop.go{animation:none;opacity:1}}
+@media(max-width:600px){.stage{height:clamp(340px,58svh,520px);border-width:4px}.hud{left:8px;right:8px;top:8px;gap:6px}.chip{font-size:12px;padding:3px 9px}.chip b{font-size:18px}.gauge{font-size:12px;padding:5px 9px}.snd{width:34px;height:34px}.ov{padding-top:52px}.tcard .bars{display:none}.tcard svg{width:38px;height:38px}.tcard b{font-size:13px}.tdesc{display:none}.gauge .trk{width:44px}.card h2{font-size:26px}.wopt{font-size:13px;padding:6px 8px}.say{right:8px;bottom:8px}.ov:not([hidden])~.say{top:6px}.say b{font-size:17px}.card p{margin:6px 0 10px}.gauge #glab{display:none}.card p{font-size:15px}.card{padding:16px}.hint{display:none}}
+@media(max-width:430px){.chip{font-size:0;gap:5px}.chip .mult{font-size:14px}}
+@media(max-width:380px){.chip b{font-size:16px}.chip{padding:3px 8px}.gauge .trk{width:34px}}
+@media(max-width:600px) and (max-height:720px){.tcard svg{display:none}.tcard{padding:9px 4px}.card h2{font-size:23px}.card p{font-size:14px;line-height:1.35;margin:4px 0 8px}.ov{padding-top:48px}.card{padding:12px 14px}.wpick{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){.tcard,.wopt{transition:none}.say.go{animation:none}.gauge.low,.card{animation:none}.pop.go{animation:none;opacity:1}}

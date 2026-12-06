@@ -1,20 +1,27 @@
 /* Back Lane Roller · world.js
    The lane: centre line cx(), half-width hw(), height elev(), slope(), ground height groundY(),
-   the recycled ground strips (chunks, fill), and scenery (trees, fence posts and rails).
+   the recycled ground strips (chunks, fill), and country scenery (trees, fence posts and rails).
+   Each lane function has two shapes, picked by WID: 'country' (rolling hills, ditches) or 'gully'
+   (flat, narrow, kerbs and open gutters). setWorld() in gully.js changes WID.
    Uses: scene.js. */
+let WID='country';
 /* ---------- the lane ---------- */
-const cx=s=>7*Math.sin(s/90)+3*Math.sin(s/37+1)-3*Math.sin(1);
-const hw=s=>Math.max(2.15,3.4-s/1600)+.35*Math.sin(s/53);
+const cx=s=>WID==='gully'?2.4*Math.sin(s/64)+1.1*Math.sin(s/27+2)-1.1*Math.sin(2):7*Math.sin(s/90)+3*Math.sin(s/37+1)-3*Math.sin(1);
+const hw=s=>WID==='gully'?Math.max(1.9,2.7-s/2000)+.2*Math.sin(s/41):Math.max(2.15,3.4-s/1600)+.35*Math.sin(s/53);
 const hash=n=>{const v=Math.sin(n)*43758.5453;return v-Math.floor(v)};
 /* hills: flat for 60 m, rolling hills up to about 7 m high by 400 m */
 const sm=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
-const elev=s=>sm((s-60)/340)*(2.3*(1+Math.sin(s/47-1.5))+1.4*(1+Math.sin(s/23+.7)));
+const elev=s=>WID==='gully'?0:sm((s-60)/340)*(2.3*(1+Math.sin(s/47-1.5))+1.4*(1+Math.sin(s/23+.7)));
 const slope=s=>elev(s+.5)-elev(s-.5);
 const GRAV=25; /* m/s² of speed change per unit of slope, about 2.5× real gravity so hills matter */
 /* cross-section: [offset, height, colour, mode] mode 0 follows the lane, 1 follows 60% of it, 2 is absolute */
-const section=h=>{const L=[[-90,-.75,C.meadowDeep,2],[-44,-.06,C.meadowDeep,1],[-(h+2.9),0,C.meadow,0],[-(h+2.3),-.5,C.mud,0],[-(h+.85),-.5,C.mud,0],[-(h+.3),.02,C.verge,0],[-h,0,C.dust,0],[-h*.6,-.01,C.rut,0],[-h*.3,0,C.dust,0],[0,.02,C.crown,0]];
+/* gully colours: worn tarmac, painted kerb, open gutter, footpath tiles, concrete behind the houses */
+const GC={road:0x625e59,mid:0x6a655f,edge:0x7d7469,kerb:0xd6cdbb,gutter:0x4b5537,foot:0xb19f86,lot:0x8a7f72,ground:0x6e655b};
+const gullySection=h=>{const L=[[-90,-.75,GC.ground,2],[-44,.15,GC.lot,0],[-(h+2.9),.15,GC.foot,0],[-(h+1.4),.15,GC.foot,0],[-(h+1.3),-.45,GC.gutter,0],[-(h+.85),-.45,GC.gutter,0],[-(h+.75),.12,GC.kerb,0],[-h,0,GC.edge,0],[-h*.5,0,GC.road,0],[0,0,GC.mid,0]];
 return L.concat(L.slice(0,9).reverse().map(([o,y,c,m])=>[-o,y,c,m]));};
-const groundY=(s,off)=>{const e=elev(s),h=hw(s),a=Math.abs(off);if(a<=h+2.9)return e;if(a>=44)return e*.6;return e+(e*.6-e)*(a-(h+2.9))/(44-(h+2.9));};
+const section=h=>{if(WID==='gully')return gullySection(h);const L=[[-90,-.75,C.meadowDeep,2],[-44,-.06,C.meadowDeep,1],[-(h+2.9),0,C.meadow,0],[-(h+2.3),-.5,C.mud,0],[-(h+.85),-.5,C.mud,0],[-(h+.3),.02,C.verge,0],[-h,0,C.dust,0],[-h*.6,-.01,C.rut,0],[-h*.3,0,C.dust,0],[0,.02,C.crown,0]];
+return L.concat(L.slice(0,9).reverse().map(([o,y,c,m])=>[-o,y,c,m]));};
+const groundY=(s,off)=>{if(WID==='gully'){const a=Math.abs(off),h=hw(s);return a<=h+.8?0:a<h+1.35?-.45:.15;}const e=elev(s),h=hw(s),a=Math.abs(off);if(a<=h+2.9)return e;if(a>=44)return e*.6;return e+(e*.6-e)*(a-(h+2.9))/(44-(h+2.9));};
 const LEN=40,ROWS=LEN+1,NC=19,NCH=6;
 const groundMat=new T.MeshLambertMaterial({vertexColors:true});
 const tc=new T.Color();

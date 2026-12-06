@@ -1,6 +1,7 @@
 /* Back Lane Roller · scene.js
    Renderer, scene, sky, fog, lights, the material helper ph(), the colour table C,
-   and the backdrop (sun disc, far hills, base field) that follows the camera.
+   and the country backdrop (sun disc, far hills, base field) that follows the camera.
+   Sky, fog, light colours and the field colour are swapped per world by setWorld() in gully.js.
    Uses: $ (kit.js), THREE. */
 $('boot').remove();
 const T=THREE;
@@ -11,9 +12,10 @@ ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();
 scene.fog=new T.Fog(0xf3d6a8,55,175);
-{const g=document.createElement('canvas');g.width=4;g.height=512;const x=g.getContext('2d');const gr=x.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#78b8de');gr.addColorStop(.45,'#b7dbe6');gr.addColorStop(.62,'#f7dcae');gr.addColorStop(1,'#f3c98e');x.fillStyle=gr;x.fillRect(0,0,4,512);scene.background=new T.CanvasTexture(g);}
+const skyTex=stops=>{const g=document.createElement('canvas');g.width=4;g.height=512;const x=g.getContext('2d');const gr=x.createLinearGradient(0,0,0,512);for(const[c,a]of stops)gr.addColorStop(a,c);x.fillStyle=gr;x.fillRect(0,0,4,512);return new T.CanvasTexture(g);};
+scene.background=skyTex([['#78b8de',0],['#b7dbe6',.45],['#f7dcae',.62],['#f3c98e',1]]);
 const cam=new T.PerspectiveCamera(60,1,.1,400);
-scene.add(new T.HemisphereLight(0xfff1d6,0x5f7d38,.62));
+const hemi=new T.HemisphereLight(0xfff1d6,0x5f7d38,.62);scene.add(hemi);
 const sun=new T.DirectionalLight(0xffdca0,.78);
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:140});
