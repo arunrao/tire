@@ -40,4 +40,4 @@ $('kt').innerHTML=TIRES.map(t=>tireCard(t,false)).join('');
 
 /* ---------- load the game ---------- */
 if(!window.THREE){$('boot').textContent='Could not load the 3D library. Check your connection and reload.';}
-else{for(const n of['scene','world','gully','tire','hazards','dogs','autos','manila','audio','voice','game']){const sc=document.createElement('script');sc.src='js/'+n+'.js';sc.async=false;document.body.appendChild(sc);}}
+else{for(const n of['scene','world','gully','tire','hazards','dogs','autos','manila','audio','voice','hof','game']){const sc=document.createElement('script');sc.src='js/'+n+'.js';sc.async=false;document.body.appendChild(sc);}}

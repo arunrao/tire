@@ -1,6 +1,7 @@
 /* Back Lane Roller · game.js
    Dust puffs, game state, timed pushes and scoring, input, the main loop (physics, collisions,
-   camera, stick pose, Moo bubble, HUD), the world and tire pickers, best scores per world and tire,
+   camera, stick pose, Moo bubble, HUD), the world and tire pickers, best scores per world and tire (the
+   top-10 tables and challenge links are in hof.js),
    voice-line moments, the Bhow! and horn (Pom pom!, Beep beep!, Meep meep!) bubbles, and start-up.
    Uses: every file before it. The chosen tire (tire, from tire.js) scales the physics. */
 /* ---------- dust puffs ---------- */
@@ -34,7 +35,7 @@ else if(t<.95){g=2.4;pop('Good','good');snd_k='good';}
 else{g=2.2;streak=0;}
 pushCd=auto?.9:.12;since=0;tock(snd_k);if(g>0)g*=tire.push;v=g>0?Math.max(v,Math.min(vmax(),v+g)):Math.max(0,v+g);pushA=1;puff(x,.15,-s+.5,3);
 const b=$('kp');b.classList.add('on');setTimeout(()=>keys.p||b.classList.remove('on'),130);}
-function start(){st='play';reset();jolt=0;slowSay=3;say('start',true);$('mult').className='mult';$('ov').hidden=true;cv.focus?.();}
+function start(){st='play';reset();jolt=0;slowSay=3;say('start',true);$('mult').className='mult';$('ov').hidden=true;hofStart();cv.focus?.();}
 /* rough road in the cities: pebbles rattle the tire, small potholes jolt and slow it, speed breakers bounce it,
    floods (Manila) drag it with a splash.
    Each piece acts once. Jolts and losses scale with the tire's toughness (tire.jolt). */
@@ -47,7 +48,7 @@ function crash(msg,ditch){if(st!=='play')return;st='crash';why=msg;crashT=0;dir=
 if(ditch){dir=(x-cx(s))>0?-1:1;}shake=.35;thud();puff(x,.3,-s,8);
 say(ditch?(STREET?'gutter':'ditch'):/topple/.test(msg)?'topple':/pothole/.test(msg)?'pothole':/auto|jeepney|tricycle/.test(msg)?'autohit':'hit',true);}
 const fmt=n=>Math.floor(n).toLocaleString('en-US');
-function endCard(){const pts=Math.floor(score),nb=pts>best;if(nb){best=bests[bestKey()]=pts;try{localStorage.setItem('blr-best-'+bestKey(),best)}catch(e){}say('best',true,false);}
+function endCard(){const pts=Math.floor(score),nb=pts>best;hofEnd(pts);if(nb){best=bests[bestKey()]=pts;try{localStorage.setItem('blr-best-'+bestKey(),best)}catch(e){}say('best',true,false);}
 $('ovT').textContent=nb?`New best: ${fmt(pts)}`:`Scored ${fmt(pts)}`;
 $('ovP').textContent=`${why}. Rolled ${fmt(s)} m with ${perfects?perfects:'no'} perfect push${perfects===1?'':'es'}${topStreak>1?`, best streak ×${topStreak}`:''}.`;
 $('ovS').textContent=bestTxtFor();$('go').textContent='Roll again';$('ov').hidden=false;}
@@ -58,14 +59,14 @@ function chooseWorld(id,save=true){if(st==='play')return;setWorld(id);loadVoices
 for(const el of document.querySelectorAll('#wpick .wopt')){const on=el.dataset.id===WID;el.classList.toggle('sel',on);el.querySelector('input').checked=on;}
 if(save)try{localStorage.setItem('blr-world',WID)}catch(e){}
 best=bests[bestKey()]||0;st='title';v=6;base=0;reset();
-if($('go').textContent==='Roll again')$('ovS').textContent=bestTxtFor();else $('ovT').textContent=WORLDS[WID].title;}
+if($('go').textContent==='Roll again')$('ovS').textContent=bestTxtFor();else $('ovT').textContent=WORLDS[WID].title;hofPick();}
 $('wpick').addEventListener('change',e=>{if(e.target.name==='world')chooseWorld(e.target.value);});
 addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&st!=='play'&&!(e.target.closest&&e.target.closest('.kit')))chooseWorld(WORLD_IDS[(WORLD_IDS.indexOf(WID)+1)%WORLD_IDS.length]);});
 $('pick').innerHTML=TIRES.map(t=>tireCard(t,true)).join('');
 function chooseTire(id,save=true){showTire(id);best=bests[bestKey()]||0;
 for(const el of document.querySelectorAll('#pick .tcard')){const on=el.dataset.id===tire.id;el.classList.toggle('sel',on);el.querySelector('input').checked=on;}
 $('tdesc').textContent=tire.blurb;if(save)try{localStorage.setItem('blr-tire',tire.id)}catch(e){}
-if(st!=='play'&&!$('ov').hidden&&$('go').textContent==='Roll again')$('ovS').textContent=bestTxtFor();}
+if(st!=='play'&&!$('ov').hidden&&$('go').textContent==='Roll again')$('ovS').textContent=bestTxtFor();hofPick();}
 $('pick').addEventListener('change',e=>{if(e.target.name==='tire')chooseTire(e.target.value);});
 addEventListener('keydown',e=>{const n=['Digit1','Digit2','Digit3'].indexOf(e.code);if(n>=0&&st!=='play'&&!(e.target.closest&&e.target.closest('.kit'))){chooseTire(TIRES[n].id);}});
 
@@ -168,6 +169,6 @@ slowSay-=dt;if(low&&slowSay<=0&&say('slow'))slowSay=5;
 $('glab').textContent=low?'Push!':sl>.035?'Uphill':sl<-.035?'Downhill':'Speed';
 ren.render(scene,cam);requestAnimationFrame(frame);}
 const boot=d=>{if(d&&d.bests)for(const k in d.bests)if(d.bests[k]>(bests[k]||0))bests[k]=d.bests[k];
-let id='cycle',w='country';try{id=localStorage.getItem('blr-tire')||id;w=localStorage.getItem('blr-world')||w;}catch(e){}chooseTire(id,false);chooseWorld(w,false);requestAnimationFrame(t=>{last=t;frame(t);});};
+let id='cycle',w='country';try{id=localStorage.getItem('blr-tire')||id;w=localStorage.getItem('blr-world')||w;}catch(e){}chooseTire(id,false);chooseWorld(w,false);takeChal();requestAnimationFrame(t=>{last=t;frame(t);});};
 window.claude?.hot?.snapshot?.(()=>({bests}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

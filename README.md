@@ -9,7 +9,8 @@ A small 3D browser game about the old pastime of rolling a hoop with a stick, re
 - **Cheeky street commentary:** the neighbours shout lines like *"Abey, gir gaya!"* in Bambaiya (Mumbai street Hindi) or *"Ay, nako! Natumba!"* in Manila's Taglish, shown in a speech bubble with an English translation. Every line is voiced, in two voices per city made with ElevenLabs and shipped with the game.
 
 - **Three tires to choose from:** a light cycle tire (the default), a scooter tire and a heavy car tire. Each handles differently and keeps its own best score in each world.
-- **No build step.** Plain HTML, CSS and JavaScript files: `index.html`, one stylesheet and eleven small scripts. Open it straight from disk or host it anywhere static.
+- **Arcade high scores:** a top-10 table with 3-letter initials for every world and tire, kept in your browser like an arcade cabinet's, and **challenge links** that send a score to a friend to beat. No server and no database.
+- **No build step.** Plain HTML, CSS and JavaScript files: `index.html`, one stylesheet and fourteen small scripts. Open it straight from disk or host it anywhere static.
 - **Built with [three.js](https://threejs.org/) r128**, loaded from a CDN.
 - **Works on desktop and phones** with keyboard, mouse or touch.
 
@@ -19,6 +20,7 @@ A small 3D browser game about the old pastime of rolling a hoop with a stick, re
 
 - [Play it](#play-it)
 - [How to play](#how-to-play)
+  - [High scores and challenges](#high-scores-and-challenges)
 - [Game rules in detail](#game-rules-in-detail)
   - [Worlds](#worlds)
   - [Tires](#tires)
@@ -62,8 +64,17 @@ https://arunrao.github.io/tire/
 | Steer left | `←` or `A` | **‹** button (hold) |
 | Steer right | `→` or `D` | **›** button (hold) |
 | Sound on/off | `M` | Speaker button at the top right of the game |
+| Enter your initials (end card) | Type up to 3 letters, then `Enter` to move on to **Roll again** | Tap the initials box and type |
+| Challenge a friend (end card) | **Challenge a friend** copies a link | **Challenge** opens the share sheet |
 
 **Goal:** score as many points as you can. Your score and current multiplier (×1, ×2 or ×3) are at the top left, and your best score is in the yellow chip next to it. The end-of-run card also shows how far you rolled, your perfect pushes and your best streak.
+
+### High scores and challenges
+
+- **Top scores:** every world and tire has its own top-10 table, like an arcade cabinet's. If a run makes the table, the end card says **New high score!** and your row is highlighted. Type up to three letters (A to Z) to sign it. The game remembers your initials and uses them for your next scores, so you only type them once. The card shows the top 3 (top 5 on tall screens), plus your row if it's lower down.
+- The tables are kept only in this browser (in `localStorage`), so everyone playing on the same device shares them, as on an arcade machine. Clearing site data clears them. A best score from before the tables existed shows as `???` at the top.
+- **Challenge a friend:** after any run, **Challenge a friend** makes a link with your initials, score, world and tire (`…/tire/#c=ARU-12345-gully-cycle-k3f9`). On a phone it opens the share sheet; on a computer it copies the link. Your friend's game opens in the same world with the same tire, reading "ARU challenges you", and the end card tells them whether they beat it and by how much.
+- **A challenge is only a score to beat.** Anyone can edit a link, so a challenge never goes into anyone's high-score table. The code at the end of the link makes a hand-edited link get ignored, but it isn't a signature: someone who reads the code can still make a fake one. A friend's link is a dare, not proof.
 
 **Tips**
 
@@ -368,6 +379,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 │   ├── manila.js     The Manila world: look, jeepneys, tricycles, roosters, crates, fishball carts, floods
 │   ├── audio.js      Synthesized sounds and the sound toggle
 │   ├── voice.js      Street voice lines (Bambaiya and Taglish): speech bubble and voice clips
+│   ├── hof.js        High-score tables with initials, and challenge links
 │   └── game.js       State, pushes and scoring, input, main loop, HUD, start-up
 ├── audio/
 │   └── voice/        Voice clips: Mumbai's 53 as <moment>-<n>.mp3; Manila's go in manila/ (see docs/VOICE-LINES.md)
@@ -388,7 +400,7 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
 **Loading.** `index.html` loads Google Fonts and `css/style.css` in the head. At the end of the body it loads three.js r128 from cdnjs, then `js/tires.js` (tire data, no three.js needed) and `js/kit.js`. `kit.js` fills in the Lane kit section, including the tire cards, which works even without three.js. Then it checks for three.js:
 
 - if it's missing, the game area shows "Could not load the 3D library";
-- otherwise it adds the eleven game scripts with `async = false`, so they run in a fixed order: **scene → world → gully → tire → hazards → dogs → autos → manila → audio → voice → game**.
+- otherwise it adds the twelve game scripts with `async = false`, so they run in a fixed order: **scene → world → gully → tire → hazards → dogs → autos → manila → audio → voice → hof → game**.
 
 **Shared scope.** The scripts are classic scripts, not modules, so their top-level `const`, `let` and `function` names are shared. Each file can use names defined in the files before it, and each file's header comment lists what it uses. Function declarations also appear on `window`; nothing else does. Keep names distinct across files, because a duplicate top-level `const` or `let` stops the page with an error.
 
@@ -491,7 +503,8 @@ The empty `.nojekyll` file tells Pages to serve files as they are, without runni
   - camera, sun and shadow following, and the stick pose
   - the Moo bubble: a cow's position projected to the screen, which also triggers that cow's moo
   - HUD updates
-- **Start-up:** `boot()`. Inside Claude's artifact viewer, the best score survives page updates through `window.claude.hot`; elsewhere those calls do nothing.
+- **High scores:** `endCard()` calls `hofEnd(pts)` before it updates `bests`; `start()` calls `hofStart()`, and `chooseWorld()` and `chooseTire()` call `hofPick()`. All three are in hof.js.
+- **Start-up:** `boot()`, which ends by calling `takeChal()` to pick up a challenge link. Inside Claude's artifact viewer, the best score survives page updates through `window.claude.hot`; elsewhere those calls do nothing.
 
 ## Tuning the game
 
@@ -568,6 +581,7 @@ The game and its page share one small design system, the **Lane kit**. It is sho
 - Under `prefers-reduced-motion`, the interface animations (card rise, gauge bob, timing pop-up movement) turn off. The 3D scene still moves, since movement is the game.
 - Timing ratings are announced through an `aria-live` region, and voice lines through a `status` region, but the game itself relies on sight, and there is no audio or screen-reader play mode.
 - Every line is shown as text with an English translation, so nothing depends on hearing.
+- The initials box is a labelled text field, so phone keyboards and screen readers work with it. The high scores are an ordered list, and the challenge line and share messages are `status` regions.
 - Holding Push is a lower-skill way to keep rolling for players who find timing hard.
 
 ## Known limitations
@@ -576,7 +590,7 @@ The game and its page share one small design system, the **Lane kit**. It is sho
 - Voice lines are generated speech: a word can occasionally sound slightly off. Any clip can be redone (see [`docs/VOICE-LINES.md`](docs/VOICE-LINES.md)).
 - The Taglish lines would benefit from a check by a native speaker.
 - Sound starts only after your first click, tap or key press, as browsers require.
-- Best score is stored only in each browser; there is no online leaderboard.
+- High scores are stored only in each browser; there is no online leaderboard. Challenge links carry a score between players, but anyone can edit one, so they are dares, not proof.
 - Needs network access on first load for three.js and the fonts.
 - No pause button. Switching tabs pauses rendering, and the game picks up where it left off.
 - Obstacles are placed at random, so rare layouts can be very tight on a narrow stretch.
@@ -622,6 +636,9 @@ Before sharing a new version, check:
 - [ ] Voice bubbles appear at the start of a run, on Perfect streaks, on crashes and on a new best, with an English line under each, whether sound is on or off. While the end card is open on narrower screens, the bubble shows at the top instead.
 - [ ] No `audio/voice/` files are requested before the first tap; after it, the current world's clips load once with no 404s (53 for Mumbai and the country, 52 more from `manila/` on switching to Manila). Clips play with their bubbles when sound is on (drivers in the older voice), the new-best clip waits for the crash clip, and turning sound off stops a clip at once.
 - [ ] Holding or tapping Space during the crash animation doesn't skip the end card, and the best score is still saved.
+- [ ] A run that makes the top 10 shows **New high score!**, an initials box and a highlighted row; on a computer the box is focused the first time. Typing letters fills it (digits and spaces are dropped), typing doesn't steer, switch worlds or start a run, and `Enter` moves focus to **Roll again**. The initials stick to the row, survive a reload and fill in automatically next time.
+- [ ] Each world and tire has its own table. A score below the 10th never joins it, and a row ranked lower than shown appears below the top rows. The card, with the table, fits inside the game frame at 1280 × 900, 1100 × 700 and on a 390 × 780 phone.
+- [ ] **Challenge a friend** copies a link on a computer (or shows it when copying isn't allowed) and opens the share sheet on a phone. Opening the link picks its world and tire, titles the card "ARU challenges you", and after a run says "You beat ARU's …!" or "… still stands: N to go". Changing any part of the link by hand makes the game ignore it, and a challenge never appears in the high-score table.
 - [ ] Light and dark system themes both read well.
 
 ## Credits

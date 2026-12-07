@@ -40,7 +40,11 @@
         </div>
         <div class="pick" id="pick" role="radiogroup" aria-label="Choose a tire"></div>
         <p class="tdesc" id="tdesc" aria-live="polite"></p>
-        <div class="row"><button class="btn" id="go" type="button">Start rolling</button><span class="stat" id="ovS"></span></div>
+        <p class="chal" id="chal" role="status" hidden></p>
+        <form class="ini" id="ini" hidden><label id="iniL" for="iniIn">Your initials</label><input id="iniIn" type="text" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="AAA" aria-describedby="iniHelp"><small id="iniHelp">Up to 3 letters, A to Z</small></form>
+        <div class="row"><button class="btn" id="go" type="button">Start rolling</button><button class="btn alt" id="share" type="button" hidden>Challenge<span class="lg"> a friend</span></button><span class="stat" id="ovS"></span></div>
+        <p class="hofmsg" id="hofMsg" role="status"></p>
+        <div class="hof" id="hof" hidden><h3 id="hofH">Top scores</h3><ol class="hoflist" id="hofList"></ol></div>
       </div>
     </div>
     <div class="say" id="say" role="status" hidden><b></b><small></small></div>
