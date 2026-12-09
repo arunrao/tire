@@ -18,7 +18,7 @@ const GRAV=25; /* m/s² of speed change per unit of slope, about 2.5× real grav
 /* cross-section: [offset, height, colour, mode] mode 0 follows the lane, 1 follows 60% of it, 2 is absolute */
 /* street colours (Mumbai's here; each city sets its own in WORLDS): road, its middle and edges, painted kerb,
    open gutter, footpath, the lots behind the houses, far ground */
-let GC={road:0x625e59,mid:0x6a655f,edge:0x7d7469,kerb:0xd6cdbb,gutter:0x4b5537,foot:0xb19f86,lot:0x8a7f72,ground:0x6e655b};
+let GC={road:0x4e5054,mid:0x55575b,edge:0x66645f,kerb:0xd6cdbb,gutter:0x4b5537,foot:0xb19f86,lot:0x8a7f72,ground:0x6e655b};
 const gullySection=h=>{const L=[[-90,-.75,GC.ground,2],[-44,.15,GC.lot,0],[-(h+2.9),.15,GC.foot,0],[-(h+1.4),.15,GC.foot,0],[-(h+1.3),-.45,GC.gutter,0],[-(h+.85),-.45,GC.gutter,0],[-(h+.75),.12,GC.kerb,0],[-h,0,GC.edge,0],[-h*.5,0,GC.road,0],[0,0,GC.mid,0]];
 return L.concat(L.slice(0,9).reverse().map(([o,y,c,m])=>[-o,y,c,m]));};
 const section=h=>{if(STREET)return gullySection(h);const L=[[-90,-.75,C.meadowDeep,2],[-44,-.06,C.meadowDeep,1],[-(h+2.9),0,C.meadow,0],[-(h+2.3),-.5,C.mud,0],[-(h+.85),-.5,C.mud,0],[-(h+.3),.02,C.verge,0],[-h,0,C.dust,0],[-h*.6,-.01,C.rut,0],[-h*.3,0,C.dust,0],[0,.02,C.crown,0]];

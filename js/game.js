@@ -54,7 +54,7 @@ $('ovS').textContent=bestTxtFor();$('go').textContent='Roll again';$('ov').hidde
 
 /* ---------- world and tire pickers (on the start and end cards) ---------- */
 const bestTxtFor=()=>`Best with the ${tire.name.toLowerCase()}${WORLDS[WID].inTxt}: ${fmt(best)}`;
-function chooseWorld(id,save=true){if(st==='play')return;setWorld(id);loadVoices();
+function chooseWorld(id,save=true){if(st==='play')return;hush();setWorld(id);loadVoices();
 for(const el of document.querySelectorAll('#wpick .wopt')){const on=el.dataset.id===WID;el.classList.toggle('sel',on);el.querySelector('input').checked=on;}
 if(save)try{localStorage.setItem('blr-world',WID)}catch(e){}
 best=bests[bestKey()]||0;st='title';v=6;base=0;reset();

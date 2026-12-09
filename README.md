@@ -525,7 +525,7 @@ The main values to change. **File** is the file under `js/`; **Where** is the fu
 | Ditch margin | game.js | main loop | `0.62` m beyond the edge |
 | Obstacle mix and pairs | hazards.js | `spawn()` | see [Obstacles](#obstacles) |
 | Obstacle spacing | game.js | main loop, `while(s+125>next)` | `max(9, (13–26) × (1 − min(.45, s/3500)))` |
-| Fog distance | gully.js, manila.js | `WORLDS` | country 55 → 175 m, Mumbai 28 → 120 m, Manila 30 → 125 m |
+| Fog distance | gully.js, manila.js | `WORLDS` | country 55 → 175 m, Mumbai 44 → 150 m, Manila 30 → 125 m |
 | City street width | world.js | `hw(s)` | `max(1.9, 2.7 − s/2000) ± 0.2` |
 | City street bends | world.js | `cx(s)` | sines of 2.4 m / 64 and 1.1 m / 27 |
 | Mumbai obstacle mix | hazards.js | `spawnMumbai()` | see [Obstacles](#obstacles) |

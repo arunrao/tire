@@ -173,7 +173,7 @@ const WORLDS={
  country:{name:'Country lane',title:'Roll it down the lane',inTxt:'',ditch:'Rolled into the ditch',sky:scene.background,fog:[0xf3d6a8,55,175],hemi:[0xfff1d6,0x5f7d38,.62],sun:[0xffdca0,.78],field:C.meadowDeep,puddle:C.water,
   label:'Game view: a tire rolling down a country lane'},
  gully:{name:'Mumbai gully',title:'Roll it down the gully',inTxt:' in the gully',ditch:'Rolled into the gutter',street:true,gc:GC,fac:FACADES,awn:awnM,roof:0x8f8a82,kerb:[0xf2c94c,0x2b2826],kites:true,
-  skyline:[0xb39fb3,0xa592ab,0xc1aab3,0x9d8da6],disc:0xffc27a,sky:skyTex([['#5f8fcf',0],['#a9a6c6',.36],['#f2b08a',.58],['#f6c48c',1]]),fog:[0xe9b48a,28,120],hemi:[0xffe0c2,0x6a5646,.7],sun:[0xffb070,.8],field:GC.ground,puddle:0x7d9a8c,
+  skyline:[0xb39fb3,0xa592ab,0xc1aab3,0x9d8da6],disc:0xffc27a,sky:skyTex([['#5f8fcf',0],['#a9a6c6',.36],['#f2b08a',.58],['#f6c48c',1]]),fog:[0xe9b48a,44,150],hemi:[0xffe0c2,0x86735f,.92],sun:[0xffb070,.85],field:GC.ground,puddle:0x7d9a8c,
   label:'Game view: a tire rolling down a narrow Mumbai street between old chawl buildings'}};
 function setWorld(id){WID=WORLDS[id]?id:'country';const L=WORLDS[WID],g=!!L.street;STREET=g;TH=L;
  if(g){GC=L.gc;kerbs.forEach((m,k)=>m.material.color.setHex(L.kerb[k]));roofM.color.setHex(L.roof);gbM.forEach((m,i)=>m.color.setHex(L.skyline[i%L.skyline.length]));gdisc.material.color.setHex(L.disc);}

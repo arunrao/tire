@@ -27,12 +27,12 @@ The third world, the **Manila street**, moves the same diorama to a Manila neigh
 
 | Token | Hex | Role |
 |---|---|---|
-| Tarmac | `#625e59` | The gully road |
+| Tarmac | `#4e5054` | The gully road: a cool, dark grey, so the warm-lit obstacles on it stand out at dusk |
 | Gutter | `#4b5537` | Open drains on both sides. **Always means danger**, like Mud |
 | Chawl pink | `#e9a7a0` | One of twelve pastel walls (with mint, yellow, sky, lilac, orange, pale green, cream, sea green, sand, lavender and terracotta) |
 | Tarpaulin | `#2f6fd0` | Shop awnings and water drums |
 
-Kerb stones alternate Hay and Rubber, the gas cylinder is red, and the dusk light is orange (sun `#ffb070`, fog `#e9b48a`) under a blue-to-peach sky.
+Kerb stones alternate Hay and Rubber, the gas cylinder is red, and the dusk light is orange (sun `#ffb070`, fog `#e9b48a`) under a blue-to-peach sky. Keep the road cooler and darker than anything placed on it, and the haze far enough back (from 44 m) that obstacles stay crisp at reaction distance; warm light on a warm road turns everything the same brown.
 
 **Manila colours**
 
